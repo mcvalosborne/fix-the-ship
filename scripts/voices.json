@@ -1,0 +1,32 @@
+{
+  "model": "eleven_v4",
+  "speakers": {
+    "computer": {
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "name": "Lily (British, smooth, velvety)",
+      "settings": {
+        "stability": 0.7,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "captain": {
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "name": "George (British, warm storyteller)",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "engine-1": {
+      "voiceId": "ZEcx3Wdpj4EvM8PltzHY",
+      "name": "Retro Robot (British, 1950s sci-fi robot; ElevenLabs voice library)",
+      "settings": {
+        "stability": 0.8,
+        "similarity_boost": 0.75,
+        "speed": 0.95
+      }
+    }
+  }
+}

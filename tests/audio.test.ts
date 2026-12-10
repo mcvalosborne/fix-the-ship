@@ -56,3 +56,14 @@ describe("recordings", () => {
         expect(listed.has(`${c.name}/${f}`), `${c.name}/${f}`).toBe(true);
   });
 });
+
+describe('every line a child can hear has an up-to-date recording', () => {
+  for (const c of chapters)
+    it.each(speakableLines(c).map((l) => [l.id, l] as const))(`${c.id}/%s`, (_, line) => {
+      const e = entries[`${c.id}/${line.id}`];
+      expect(e, `no recording: run npm run audio`).toBeDefined();
+      expect(e.hash, `words changed since recording: run npm run audio`).toBe(
+        lineHash(line.speaker, line.text),
+      );
+    });
+});

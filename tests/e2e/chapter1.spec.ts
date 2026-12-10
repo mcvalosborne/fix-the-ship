@@ -296,3 +296,19 @@ test("drag blocks into the gaps, then watch the test play out", async ({
     fullPage: true,
   });
 });
+
+test("Listen plays the recorded line from the game's own files", async ({ page }) => {
+  const audio: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith(".mp3")) audio.push(r.url());
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Start/ }).click();
+  const first = page.locator('[data-line="s1"]').getByRole("button", { name: "Listen" });
+  await first.click();
+  await expect(page.locator('[data-line="s1"]').getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect.poll(() => audio.length).toBeGreaterThan(0);
+  expect(new URL(audio[0]).origin).toBe("http://localhost:4173");
+  // The clip finishes and the button goes back to Listen.
+  await expect(first).toBeVisible({ timeout: 10000 });
+});

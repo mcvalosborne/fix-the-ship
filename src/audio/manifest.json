@@ -1,1 +1,232 @@
-{}
+{
+  "ch1-engine/b1": {
+    "file": "ch1-engine/b1.mp3",
+    "hash": "feb8e376",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/b2": {
+    "file": "ch1-engine/b2.mp3",
+    "hash": "e6af5ad9",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/b3": {
+    "file": "ch1-engine/b3.mp3",
+    "hash": "187534ff",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/d0": {
+    "file": "ch1-engine/d0.mp3",
+    "hash": "ee0be90e",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/d1": {
+    "file": "ch1-engine/d1.mp3",
+    "hash": "5dd9b5a9",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/d2": {
+    "file": "ch1-engine/d2.mp3",
+    "hash": "ab0da76f",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/d3": {
+    "file": "ch1-engine/d3.mp3",
+    "hash": "75d4b40b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/d4": {
+    "file": "ch1-engine/d4.mp3",
+    "hash": "93998d95",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/d5": {
+    "file": "ch1-engine/d5.mp3",
+    "hash": "64c7873f",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/d6": {
+    "file": "ch1-engine/d6.mp3",
+    "hash": "e458c6e4",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/diagnose.battery": {
+    "file": "ch1-engine/diagnose.battery.mp3",
+    "hash": "e8814c0e",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/diagnose.colour": {
+    "file": "ch1-engine/diagnose.colour.mp3",
+    "hash": "de6e7093",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/diagnose.never-checks": {
+    "file": "ch1-engine/diagnose.never-checks.mp3",
+    "hash": "00425871",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/f1": {
+    "file": "ch1-engine/f1.mp3",
+    "hash": "5a8424fb",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/f2": {
+    "file": "ch1-engine/f2.mp3",
+    "hash": "92076707",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i1": {
+    "file": "ch1-engine/i1.mp3",
+    "hash": "d68ae1d0",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i2": {
+    "file": "ch1-engine/i2.mp3",
+    "hash": "72ae2efb",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i3": {
+    "file": "ch1-engine/i3.mp3",
+    "hash": "28f56b4d",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i4": {
+    "file": "ch1-engine/i4.mp3",
+    "hash": "d401d360",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i5": {
+    "file": "ch1-engine/i5.mp3",
+    "hash": "2c4a64dd",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/i6": {
+    "file": "ch1-engine/i6.mp3",
+    "hash": "46c85a48",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o1": {
+    "file": "ch1-engine/o1.mp3",
+    "hash": "f5ec5cf5",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/o10": {
+    "file": "ch1-engine/o10.mp3",
+    "hash": "8616c3c8",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o11": {
+    "file": "ch1-engine/o11.mp3",
+    "hash": "7e62ca4b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o12": {
+    "file": "ch1-engine/o12.mp3",
+    "hash": "ac9b227d",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o13": {
+    "file": "ch1-engine/o13.mp3",
+    "hash": "cf6046d1",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o14": {
+    "file": "ch1-engine/o14.mp3",
+    "hash": "7e62ca4b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o15": {
+    "file": "ch1-engine/o15.mp3",
+    "hash": "77ad7234",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o16": {
+    "file": "ch1-engine/o16.mp3",
+    "hash": "42eb13eb",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "ch1-engine/o17": {
+    "file": "ch1-engine/o17.mp3",
+    "hash": "7e62ca4b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o2": {
+    "file": "ch1-engine/o2.mp3",
+    "hash": "6e59c7de",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o3": {
+    "file": "ch1-engine/o3.mp3",
+    "hash": "6a733a94",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o4": {
+    "file": "ch1-engine/o4.mp3",
+    "hash": "8efdaf42",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o5": {
+    "file": "ch1-engine/o5.mp3",
+    "hash": "e23e42f2",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o6": {
+    "file": "ch1-engine/o6.mp3",
+    "hash": "5e7d2336",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "ch1-engine/o7": {
+    "file": "ch1-engine/o7.mp3",
+    "hash": "e3905b17",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o8": {
+    "file": "ch1-engine/o8.mp3",
+    "hash": "b7927d7f",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/o9": {
+    "file": "ch1-engine/o9.mp3",
+    "hash": "77ad7234",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/r1": {
+    "file": "ch1-engine/r1.mp3",
+    "hash": "0d76619b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/r2": {
+    "file": "ch1-engine/r2.mp3",
+    "hash": "0d76619b",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/r3": {
+    "file": "ch1-engine/r3.mp3",
+    "hash": "e5c2c9e3",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/r4": {
+    "file": "ch1-engine/r4.mp3",
+    "hash": "e5c2c9e3",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/s1": {
+    "file": "ch1-engine/s1.mp3",
+    "hash": "8f4c60b8",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "ch1-engine/s2": {
+    "file": "ch1-engine/s2.mp3",
+    "hash": "61daad85",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "ch1-engine/s3": {
+    "file": "ch1-engine/s3.mp3",
+    "hash": "361fd105",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/s4": {
+    "file": "ch1-engine/s4.mp3",
+    "hash": "dc0d10ec",
+    "voice": "JBFqnCBsd6RMkjVDRZzb"
+  }
+}
