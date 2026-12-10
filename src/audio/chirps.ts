@@ -93,7 +93,7 @@ function hum(style: 'spool' | 'throb'): Chirp {
 
 export const hums = { spool: hum('spool'), throb: hum('throb') };
 
-export const chirps: Record<string, Chirp> = { computer, "engine-1": hums.spool };
+export const chirps: Record<string, Chirp> = { computer, "engine-1": hums.throb };
 
 /** Which lines get a sound first: a speaker with a sound who takes over from someone else. */
 export function chirpBefore(lines: { speaker: string }[]): boolean[] {
