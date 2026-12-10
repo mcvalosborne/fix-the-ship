@@ -1,0 +1,43 @@
+{
+  "id": "ch1-engine",
+  "simulation": {
+    "initialState": { "fuel": 0, "hatchOpen": false },
+    "actions": [
+      {
+        "id": "add-fuel",
+        "label": "add fuel",
+        "effects": [{ "op": "add", "var": "fuel", "by": 1 }]
+      },
+      {
+        "id": "open-hatch",
+        "label": "open hatch",
+        "effects": [{ "op": "toggle", "var": "hatchOpen" }]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "tank-full",
+        "label": "tank is full",
+        "var": "fuel",
+        "op": ">=",
+        "value": 10
+      },
+      {
+        "id": "tank-empty",
+        "label": "tank is empty",
+        "var": "fuel",
+        "op": "<=",
+        "value": 0
+      },
+      {
+        "id": "captain-stop",
+        "label": "the captain says stop",
+        "var": "fuel",
+        "op": ">=",
+        "value": 10,
+        "watcher": "captain"
+      }
+    ],
+    "goal": { "var": "fuel", "op": "==", "value": 10 }
+  }
+}
