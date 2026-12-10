@@ -754,3 +754,12 @@ div.rule-card {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.teacher-link {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  padding: 14px 8px;
+}

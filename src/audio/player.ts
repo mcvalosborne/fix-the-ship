@@ -52,10 +52,9 @@ export function subscribe(fn: () => void): () => void {
 let gbVoice: SpeechSynthesisVoice | null = null;
 function pickVoice() {
   const voices = globalThis.speechSynthesis?.getVoices() ?? [];
-  gbVoice =
-    voices.find((v) => v.lang === "en-GB" && v.localService) ??
-    voices.find((v) => v.lang === "en-GB") ??
-    null;
+  // Only voices built into the device: some browsers' online voices send the
+  // text to a server, which the safeguarding rules forbid.
+  gbVoice = voices.find((v) => v.lang === "en-GB" && v.localService) ?? null;
   notify();
 }
 

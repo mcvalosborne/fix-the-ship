@@ -1,0 +1,162 @@
+/* Teacher notes: readable on screen, two A4 pages when printed. */
+:root {
+  --ink: #22304a;
+  --ink-soft: #4d5a72;
+  --teal: #2f7f7c;
+  --paper: #f3ecdf;
+  --line: #d8cfbe;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.notes {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+  background: #fffdf8;
+  min-height: 100vh;
+}
+nav.screen-only {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+nav a,
+nav button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+nav button {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+h1 {
+  font-size: 1.7rem;
+  margin: 0 0 4px;
+}
+.sub {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 18px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--teal);
+}
+p,
+ul,
+ol {
+  margin: 6px 0;
+}
+li {
+  margin: 3px 0;
+}
+.small {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+code {
+  font: 600 0.88em ui-monospace, Menlo, Consolas, monospace;
+  background: #efe8da;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 0.92rem;
+}
+th,
+td {
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.plan th {
+  width: 70px;
+  white-space: nowrap;
+}
+.rules td:first-child {
+  width: 46%;
+}
+.rules thead th {
+  background: #efe8da;
+}
+.rules tr.answer td {
+  background: #e3f1ea;
+  font-weight: 700;
+}
+.rules tr.answer td:first-child::after {
+  content: '  ✓ the fix';
+  font-weight: 800;
+  color: #2e7d4f;
+}
+.statement {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 2px 14px 8px;
+  margin-top: 16px;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 15mm;
+}
+@media print {
+  body {
+    background: #fff;
+    font-size: 10pt;
+  }
+  .notes {
+    max-width: none;
+    padding: 0;
+    min-height: 0;
+  }
+  .screen-only {
+    display: none !important;
+  }
+  h1 {
+    font-size: 18pt;
+  }
+  h2 {
+    break-after: avoid;
+  }
+  .notes {
+    background: #fff;
+  }
+  tr,
+  li,
+  .statement {
+    break-inside: avoid;
+  }
+  /* The data statement starts its own page, so a school can hand it on. */
+  .statement {
+    break-before: page;
+    margin-top: 0;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

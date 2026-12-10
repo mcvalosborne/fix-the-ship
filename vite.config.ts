@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -28,6 +29,15 @@ export default defineConfig({
   // Relative base so the build works at any GitHub Pages path.
   base: "./",
   plugins: [react(), contentSecurityPolicy()],
+  // Two pages: the game, and the printable teacher notes at teacher/.
+  build: {
+    rolldownOptions: {
+      input: {
+        game: resolve(import.meta.dirname, "index.html"),
+        teacher: resolve(import.meta.dirname, "teacher/index.html"),
+      },
+    },
+  },
   test: {
     include: ["tests/**/*.test.ts"],
   },

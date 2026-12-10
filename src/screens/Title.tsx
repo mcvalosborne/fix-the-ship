@@ -41,6 +41,9 @@ export function Title({ canCarryOn, onStart, onCarryOn }: Props) {
         )}
       </div>
       <ReadAloudToggle />
+      <a className="teacher-link" href="teacher/">
+        For teachers
+      </a>
     </main>
   );
 }
