@@ -91,6 +91,7 @@ export function Title({ pip, crew }: Props) {
       <a className="teacher-link" href="teacher/">
         For teachers
       </a>
+      <p className="signature">Made by @mcval</p>
     </main>
   );
 }

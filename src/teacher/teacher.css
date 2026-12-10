@@ -160,3 +160,9 @@ td {
     print-color-adjust: exact;
   }
 }
+
+.signature {
+  margin: 2em 0 0;
+  font-size: 0.8rem;
+  color: #5a6478;
+}

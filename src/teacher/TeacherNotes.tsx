@@ -287,6 +287,7 @@ export function TeacherNotes() {
           </li>
         </ul>
       </section>
+      <p className="signature">Made by @mcval</p>
     </main>
   );
 }

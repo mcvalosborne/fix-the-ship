@@ -1302,3 +1302,14 @@ div.rule-card {
     animation: none;
   }
 }
+
+/* Maker's mark. Plain text, not a link: no links out from child screens. */
+.signature {
+  position: fixed;
+  left: 16px;
+  bottom: 12px;
+  margin: 0;
+  padding: 14px 8px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
