@@ -282,7 +282,8 @@ export function TeacherNotes() {
             with children or tried on a 2018 iPad or a low-end Chromebook.
           </li>
           <li>
-            The first visit needs an internet connection to load the game.
+            The first visit needs an internet connection. After that the game
+            and these notes work with no connection, on that device and browser.
           </li>
         </ul>
       </section>

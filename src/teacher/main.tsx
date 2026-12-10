@@ -1,3 +1,4 @@
+import { registerOffline } from '../offline/register.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TeacherNotes } from './TeacherNotes.tsx';
@@ -8,3 +9,5 @@ createRoot(document.getElementById('root')!).render(
     <TeacherNotes />
   </StrictMode>,
 );
+
+registerOffline('../sw.js');
