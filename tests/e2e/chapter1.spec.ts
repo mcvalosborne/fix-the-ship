@@ -253,6 +253,25 @@ test.describe("read aloud", () => {
     ).toBeVisible({ timeout: 15000 });
   });
 
+  test("no Listen buttons; each line is ticked once it has been read", async ({
+    page,
+  }) => {
+    await readAloud(page, true);
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Start/ }).click();
+    await expect(
+      page.getByRole("button", { name: /^(Listen|Listen to all)$/ }),
+    ).toHaveCount(0);
+    await expect(page.locator(".line.reading")).toHaveCount(1);
+    await expect(page.locator(".read-mark.heard")).toHaveCount(4, {
+      timeout: 20000,
+    });
+    await expect(page.locator(".line.reading")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /Hear again/ }),
+    ).toBeVisible();
+  });
+
   test("the switch turns it off, and then nothing moves by itself", async ({
     page,
   }) => {

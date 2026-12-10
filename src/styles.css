@@ -715,3 +715,42 @@ div.rule-card {
 .title-screen .read-aloud-toggle {
   margin-top: 16px;
 }
+
+/* ---- read aloud on: show progress instead of Listen buttons ---- */
+.line {
+  border: 3px solid transparent;
+  transition: border-color 0.2s;
+}
+.line.reading {
+  border-color: var(--teal);
+}
+.read-mark {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+}
+.read-mark.heard {
+  background: #2e7d4f;
+  color: #fff;
+  font-size: 1.1rem;
+}
+.read-mark.reading {
+  font-size: 1.2rem;
+}
+.listen.replay {
+  align-self: flex-end;
+  border-color: var(--ink-soft);
+  color: var(--ink-soft);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

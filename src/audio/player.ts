@@ -71,7 +71,15 @@ let playingKey: string | null = null;
 let cancelQueue: (() => void) | null = null;
 let finishCurrent: (() => void) | null = null;
 
+let currentLine: string | null = null;
+/** Lines read out to the end this visit, as "chapterId/lineId". */
+const heard = new Set<string>();
+const lineKey = (l: Speakable) => `${l.chapterId}/${l.id}`;
+
 export const nowPlaying = () => playingKey;
+/** "chapterId/lineId" of the line being read right now. */
+export const nowLine = () => currentLine;
+export const hasHeard = (chapterId: string, id: string) => heard.has(`${chapterId}/${id}`);
 
 /** Call inside a tap handler (e.g. Start) so later narration may play on iPads. */
 export function primeAudio() {
@@ -100,20 +108,22 @@ export function stop() {
   finishCurrent?.();
   finishCurrent = null;
   playingKey = null;
+  currentLine = null;
   notify();
 }
 
-function playOne(line: Speakable): Promise<void> {
+/** Resolves true if a voice read the line, false if nothing could. */
+function playOne(line: Speakable): Promise<boolean> {
   return new Promise((resolve) => {
-    finishCurrent = resolve;
+    finishCurrent = () => resolve(false);
     const url = recordingFor(line);
     if (url) {
       const a = element();
       a.muted = false;
-      a.onended = () => resolve();
-      a.onerror = () => resolve();
+      a.onended = () => resolve(true);
+      a.onerror = () => resolve(false);
       a.src = url;
-      a.play().catch(() => resolve());
+      a.play().catch(() => resolve(false));
       return;
     }
     if (gbVoice && globalThis.speechSynthesis) {
@@ -121,12 +131,12 @@ function playOne(line: Speakable): Promise<void> {
       u.voice = gbVoice;
       u.lang = "en-GB";
       u.rate = 0.9;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
+      u.onend = () => resolve(true);
+      u.onerror = () => resolve(false);
       globalThis.speechSynthesis.speak(u);
       return;
     }
-    resolve();
+    resolve(false);
   });
 }
 
@@ -141,12 +151,19 @@ export async function play(key: string, lines: Speakable[]): Promise<boolean> {
     cancelled = true;
   };
   playingKey = key;
+  // Lines about to be read lose their tick until they are read again.
+  lines.forEach((l) => heard.delete(lineKey(l)));
   notify();
   for (const line of lines) {
     if (cancelled) return false;
-    await playOne(line);
+    currentLine = lineKey(line);
+    notify();
+    const read = await playOne(line);
+    if (cancelled) return false;
+    if (read) heard.add(lineKey(line));
   }
   if (cancelled) return false;
+  currentLine = null;
   playingKey = null;
   cancelQueue = null;
   finishCurrent = null;
