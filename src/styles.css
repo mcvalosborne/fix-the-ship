@@ -1198,17 +1198,17 @@ div.rule-card {
   }
 }
 .title-art .ship-float {
-  animation: ship-float 4s ease-in-out infinite;
+  animation: ship-float 3.2s ease-in-out infinite;
   transform-box: view-box;
   transform-origin: 280px 130px;
 }
 @keyframes ship-float {
   0%,
   100% {
-    transform: translateY(-5px) rotate(-1.2deg);
+    transform: translateY(-10px) rotate(-2.5deg);
   }
   50% {
-    transform: translateY(6px) rotate(1deg);
+    transform: translateY(10px) rotate(2deg);
   }
 }
 .title-art .ship-flame {
@@ -1232,5 +1232,43 @@ div.rule-card {
   .title-art .ship-float,
   .title-art .ship-flame {
     animation: none;
+  }
+}
+
+/* Hover (or tap on a tablet): the ship boosts forward, the flame roars. */
+.title-art .ship-boost,
+.title-art .flame-boost,
+.title-art .space-streaks {
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.4s;
+}
+.title-art .flame-boost {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+.title-art .space-streaks {
+  opacity: 0.7;
+}
+.title-art:hover .ship-boost {
+  transform: translateX(12px);
+}
+.title-art:hover .flame-boost {
+  transform: scale(1.4, 1.2);
+}
+.title-art:hover .space-streaks {
+  opacity: 1;
+}
+.title-art:hover .ship-flame {
+  animation-duration: 0.09s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-art .ship-boost,
+  .title-art .flame-boost {
+    transition: none;
+  }
+  .title-art:hover .ship-boost,
+  .title-art:hover .flame-boost {
+    transform: none;
   }
 }

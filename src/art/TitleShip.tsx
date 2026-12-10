@@ -41,14 +41,17 @@ export function TitleShip() {
           </g>
         ))}
       </g>
+      <g className="ship-boost">
       <g className="ship-float">
-      {/* flame: flickers */}
+      {/* flame: flickers, and roars on hover */}
+      <g className="flame-boost">
       <g className="ship-flame">
         <Cut d="M84 130 L4 106 Q30 130 4 154 Z" fill="#e0a526" lift={3} />
         <Cut d="M84 130 L30 116 Q44 130 30 144 Z" fill="#c8452b" lift={0} />
       </g>
       <g className="ship-flame ship-flame-inner">
         <path d="M84 130 L52 123 Q60 130 52 137 Z" fill="#ffd36b" />
+      </g>
       </g>
       {/* fins */}
       <Cut d="M130 92 L96 40 L180 92 Z" fill="#2f7f7c" />
@@ -86,6 +89,7 @@ export function TitleShip() {
           )}
         </g>
       ))}
+      </g>
       </g>
     </svg>
   );
