@@ -10,10 +10,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("teacher notes: reachable from the title, all six sections, back to the game", async ({ page }) => {
+test("teacher notes: reachable from the title, both missions, back to the game", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "For teachers" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /teacher notes/ })).toBeVisible();
+  // Part 1: Hop, Pip, hop! The answers are worked out from the level file.
+  await expect(page.getByRole("heading", { name: /Part 1 · Hop, Pip, hop!/ })).toBeVisible();
+  for (const h of [/Session plan \(30 minutes\)/, /The five levels/, /Talk prompts/, /program your teacher/])
+    await expect(page.getByRole("heading", { name: h })).toBeVisible();
+  await expect(page.locator(".levels tbody tr")).toHaveCount(5);
+  await expect(page.locator(".levels tbody tr").nth(3)).toContainText("Box 2 (↓ down) is the bug");
+  // Part 2: the robot crew.
+  await expect(page.getByRole("heading", { name: /Part 2 · The robot crew/ })).toBeVisible();
   for (const h of [
     /1\. Learning objective/,
     /2\. Lesson plan \(45 minutes\)/,
@@ -33,7 +41,7 @@ test("teacher notes: reachable from the title, all six sections, back to the gam
   await expect(page.getByRole("heading", { name: "Fix the Ship" })).toBeVisible();
 });
 
-test("teacher notes print on A4 in three pages, with the data statement on its own page", async ({
+test("teacher notes print on A4: Pip on two pages, the crew on two, the data statement on its own page", async ({
   page,
   browserName,
 }, info) => {
@@ -41,5 +49,5 @@ test("teacher notes print on A4 in three pages, with the data statement on its o
   await page.goto("/teacher/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const pdf = (await page.pdf({ format: "A4", preferCSSPageSize: true })).toString("latin1");
-  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(3);
+  expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(5);
 });

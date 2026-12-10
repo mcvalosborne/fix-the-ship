@@ -56,11 +56,36 @@ h1 {
   margin: 0 0 12px;
   color: var(--ink-soft);
 }
-h2 {
+h2,
+h3 {
   font-size: 1.1rem;
   margin: 18px 0 6px;
   padding-bottom: 3px;
   border-bottom: 2px solid var(--teal);
+}
+/* Each mission is a part with a banner heading. */
+h2.part-title {
+  font-size: 1.35rem;
+  margin: 28px 0 2px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--teal);
+}
+.part-crew h2.part-title {
+  background: var(--ink);
+}
+.levels th:first-child {
+  width: 46px;
+  text-align: center;
+}
+.levels td:last-child {
+  width: 30%;
+  font-weight: 600;
+}
+.levels thead th {
+  background: #efe8da;
 }
 p,
 ul,
@@ -139,8 +164,16 @@ td {
   h1 {
     font-size: 18pt;
   }
-  h2 {
+  h2,
+  h3 {
     break-after: avoid;
+  }
+  /* Each mission starts its own page, so either can be printed alone. */
+  .part-crew {
+    break-before: page;
+  }
+  h2.part-title {
+    margin-top: 0;
   }
   .notes {
     background: #fff;

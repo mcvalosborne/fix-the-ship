@@ -1,4 +1,5 @@
 import ch1 from "../chapters/ch1-engine.json";
+import { PipNotes } from "./PipNotes.tsx";
 import type { OutcomeKind } from "../engine/simulator.ts";
 
 // Printable teacher notes (A4). Written for a teacher with no other prep.
@@ -46,13 +47,23 @@ export function TeacherNotes() {
       <header>
         <h1>Fix the Ship: teacher notes</h1>
         <p className="sub">
-          Chapter 1: ENGINE-1 and the missing stopping rule · KS2 Computing ·
-          one 45-minute lesson · ages 7 to 11, designed for Year 4
+          Two missions. Part 1, Hop, Pip, hop!, is for ages 5 to 7 (KS1). Part
+          2, the robot crew, is for ages 7 to 11 (KS2). The data and safety
+          statement at the end covers both.
         </p>
       </header>
 
+      <PipNotes />
+
+      <div className="part part-crew">
+        <h2 className="part-title">Part 2 · The robot crew</h2>
+        <p className="sub">
+          Chapter 1: ENGINE-1 and the missing stopping rule · KS2 Computing ·
+          one 45-minute lesson · ages 7 to 11, designed for Year 4
+        </p>
+
       <section>
-        <h2>1. Learning objective</h2>
+        <h3>1. Learning objective</h3>
         <p>
           <strong>
             Children can explain that a loop needs a stopping rule, and fix a
@@ -79,7 +90,7 @@ export function TeacherNotes() {
       </section>
 
       <section>
-        <h2>2. Lesson plan (45 minutes)</h2>
+        <h3>2. Lesson plan (45 minutes)</h3>
         <table className="plan">
           <tbody>
             <tr>
@@ -118,7 +129,7 @@ export function TeacherNotes() {
       </section>
 
       <section>
-        <h2>What happens in the game</h2>
+        <h3>What happens in the game</h3>
         <ol className="beats">
           <li>
             <strong>Alarm.</strong> The captain reports fuel spilling. ENGINE-1
@@ -169,7 +180,7 @@ export function TeacherNotes() {
       </section>
 
       <section>
-        <h2>3. Discussion prompts</h2>
+        <h3>3. Discussion prompts</h3>
         <ul>
           <li>Why did ENGINE-1 keep going even though the tank was full?</li>
           <li>
@@ -196,7 +207,7 @@ export function TeacherNotes() {
       </section>
 
       <section>
-        <h2>4. Unplugged activity: be ENGINE-1 (10 minutes)</h2>
+        <h3>4. Unplugged activity: be ENGINE-1 (10 minutes)</h3>
         <p>
           You need a box or tub that holds about 10 cubes or bricks, a pile of
           20 or more, and three rule cards.
@@ -226,6 +237,8 @@ export function TeacherNotes() {
         </ol>
       </section>
 
+      </div>
+
       <section className="statement">
         <h2>5. Data and safety statement</h2>
         <p className="small">
@@ -250,8 +263,8 @@ export function TeacherNotes() {
           </li>
           <li>
             <strong>What is stored, and where.</strong> Only on the device, in
-            the browser's local storage: which chapter and step the child
-            reached, and whether Read aloud is on. Clearing the browser's data
+            the browser's local storage: which mission, level, chapter and
+            step the child reached, and whether Read aloud is on. Clearing the browser's data
             for this site removes it. Nothing is stored on a server.
           </li>
           <li>
@@ -269,7 +282,7 @@ export function TeacherNotes() {
         <h2>6. Known limits of this early version</h2>
         <ul>
           <li>
-            Only Chapter 1 is playable. Chapters 2 to 6 show as "Coming later".
+            Hop, Pip, hop! (5 levels) and Chapter 1 are playable. Chapters 2 to 6 show as "Coming later".
           </li>
           <li>
             Progress is saved per device and browser. On a shared device the
