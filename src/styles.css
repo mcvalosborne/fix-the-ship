@@ -1178,3 +1178,59 @@ div.rule-card {
 .pip-body .pip-steps li + li::before {
   margin: 0 4px 0 -2px;
 }
+
+/* ---- title: the ship flying through space ---- */
+.title-art .space-layer {
+  animation: space-drift linear infinite;
+}
+.title-art .space-far {
+  animation-duration: 40s;
+}
+.title-art .space-near {
+  animation-duration: 16s;
+}
+.title-art .space-streaks {
+  animation-duration: 2.4s;
+}
+@keyframes space-drift {
+  to {
+    transform: translateX(-560px);
+  }
+}
+.title-art .ship-float {
+  animation: ship-float 4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 280px 130px;
+}
+@keyframes ship-float {
+  0%,
+  100% {
+    transform: translateY(-5px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(1deg);
+  }
+}
+.title-art .ship-flame {
+  animation: ship-flame 0.18s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+.title-art .ship-flame-inner {
+  animation-duration: 0.11s;
+}
+@keyframes ship-flame {
+  from {
+    transform: scaleX(0.82) scaleY(0.92);
+  }
+  to {
+    transform: scaleX(1.12) scaleY(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-art .space-layer,
+  .title-art .ship-float,
+  .title-art .ship-flame {
+    animation: none;
+  }
+}

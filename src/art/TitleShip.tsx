@@ -7,24 +7,49 @@ export function TitleShip() {
   return (
     <svg
       className="title-art"
-      viewBox="0 0 560 260"
+      viewBox="-36 0 596 260"
       role="img"
       aria-label="A friendly spaceship with five robot faces in its windows"
     >
-      {/* stars */}
-      {[
-        [40, 40],
-        [90, 200],
-        [500, 50],
-        [520, 210],
-        [270, 20],
-        [30, 140],
-      ].map(([x, y], i) => (
-        <path key={i} d={circle(x, y, 3)} fill={INK} opacity="0.35" />
-      ))}
-      {/* flame */}
-      <Cut d="M80 130 L20 112 Q40 130 20 148 Z" fill="#e0a526" lift={3} />
-      <Cut d="M80 130 L44 120 Q54 130 44 140 Z" fill="#c8452b" lift={0} />
+      <defs>
+        {/* Stars fade in and out at the left and right edges. */}
+        <linearGradient id="space-fade">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.12" stopColor="#fff" />
+          <stop offset="0.88" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="space-mask">
+          <rect x="-36" width="596" height="260" fill="url(#space-fade)" />
+        </mask>
+      </defs>
+      {/* space streaming past: far stars slow, near stars faster, then speed lines */}
+      <g mask="url(#space-mask)">
+        {SPACE.map((layer) => (
+          <g key={layer.name} className={`space-layer space-${layer.name}`}>
+            {[0, 560].map((dx) => (
+              <g key={dx} transform={`translate(${dx} 0)`}>
+                {layer.items.map(([x, y], i) =>
+                  layer.name === "streaks" ? (
+                    <path key={i} d={rr(x, y, 34, 3, 1.5)} fill={INK} opacity="0.18" />
+                  ) : (
+                    <path key={i} d={circle(x, y, layer.r)} fill={INK} opacity={layer.opacity} />
+                  ),
+                )}
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+      <g className="ship-float">
+      {/* flame: flickers */}
+      <g className="ship-flame">
+        <Cut d="M84 130 L4 106 Q30 130 4 154 Z" fill="#e0a526" lift={3} />
+        <Cut d="M84 130 L30 116 Q44 130 30 144 Z" fill="#c8452b" lift={0} />
+      </g>
+      <g className="ship-flame ship-flame-inner">
+        <path d="M84 130 L52 123 Q60 130 52 137 Z" fill="#ffd36b" />
+      </g>
       {/* fins */}
       <Cut d="M130 92 L96 40 L180 92 Z" fill="#2f7f7c" />
       <Cut d="M130 168 L96 220 L180 168 Z" fill="#2f7f7c" />
@@ -61,9 +86,25 @@ export function TitleShip() {
           )}
         </g>
       ))}
+      </g>
     </svg>
   );
 }
+
+/** Same scatter every time: a small fixed sequence, so the art never changes between loads. */
+function scatter(n: number, seed: number, yMin = 10, yMax = 250): [number, number][] {
+  let v = seed;
+  const next = () => ((v = (v * 9301 + 49297) % 233280) / 233280);
+  return Array.from({ length: n }, () => [Math.round(next() * 560), Math.round(yMin + next() * (yMax - yMin))]);
+}
+
+// Keep the stars clear of the ship's middle band so it reads cleanly.
+const offShip = ([, y]: [number, number]) => y < 80 || y > 180;
+const SPACE = [
+  { name: "far", r: 1.6, opacity: 0.25, items: scatter(40, 7).filter(offShip) },
+  { name: "near", r: 3, opacity: 0.4, items: scatter(16, 31).filter(offShip) },
+  { name: "streaks", r: 0, opacity: 0, items: scatter(5, 101, 60, 200) },
+];
 
 /** Small crew badge for the chapter map. Unbuilt crew are shown as a dim outline. */
 export function CrewBadge({ ready }: { ready: boolean }) {
