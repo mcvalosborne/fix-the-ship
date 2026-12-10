@@ -19,7 +19,7 @@ import {
 import { Narration } from "../components/Narration.tsx";
 import { Slot, slotId } from "../components/Slot.tsx";
 import { outcomeKey, type FixScene } from "../engine/chapter.ts";
-import { HARD_STEP_CAP, runRule, type RunResult } from "../engine/simulator.ts";
+import { runRule, type RunResult } from "../engine/simulator.ts";
 import { useRun } from "../hooks/useRun.ts";
 import { ContinueButton, SceneFrame } from "./SceneFrame.tsx";
 import type { SceneProps } from "./types.ts";
@@ -144,137 +144,104 @@ export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
       ? sim.conditions.find((c) => c.id === slots.condition)?.watcher
       : undefined;
 
-  const status =
-    phase === "running"
-      ? `Testing… step ${index}`
-      : phase === "result" && result
-        ? result.stoppedBy === "cap"
-          ? `${chapter.crew} kept going. The ship stopped the test after ${HARD_STEP_CAP} steps.`
-          : `${chapter.crew} stopped after ${result.actionsRun} ${result.actionsRun === 1 ? "step" : "steps"}.`
-        : null;
-
   return (
-    <SceneFrame beat="fix" heading={`Fix ${chapter.crew}`}>
-      <DndContext
-        sensors={sensors}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-        onDragCancel={() => setDragging(null)}
-        accessibility={{
-          announcements,
-          screenReaderInstructions: {
-            draggable:
-              "Press Enter to pick this block. Then move to a gap and press Enter.",
-          },
-        }}
+    <DndContext
+      sensors={sensors}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDragging(null)}
+      accessibility={{ announcements }}
+    >
+      <SceneFrame
+        beat="fix"
+        heading={`Fix ${chapter.crew}`}
+        art={
+          <>
+            <Stage state={frame} robotSays={robotSays} watcher={watcher} />
+            {editing && !result && (
+              <Narration lines={scene.lines} speakers={chapter.speakers} chapterId={chapter.id} />
+            )}
+          </>
+        }
       >
-        <div className="fix-layout">
-          <Stage state={frame} robotSays={robotSays} watcher={watcher} />
+        <div className="rule-builder" aria-label={`${chapter.crew}'s new rule`} role="group">
+          {scene.rule.map((part, i) =>
+            "text" in part ? (
+              <span key={i} className="keyword">
+                {part.text}
+              </span>
+            ) : (
+              <Slot
+                key={i}
+                kind={part.slot}
+                block={byId(slots[part.slot])}
+                armed={!!selected}
+                disabled={!editing}
+                onActivate={onSlot}
+              />
+            ),
+          )}
+        </div>
 
-          <div className="editor">
-            <div
-              className="rule-builder"
-              aria-label={`${chapter.crew}'s new rule`}
-              role="group"
-            >
-              {scene.rule.map((part, i) =>
-                "text" in part ? (
-                  <span key={i} className="keyword">
-                    {part.text}
-                  </span>
-                ) : (
-                  <Slot
-                    key={i}
-                    kind={part.slot}
-                    block={byId(slots[part.slot])}
-                    armed={!!selected}
-                    disabled={!editing}
-                    onActivate={onSlot}
-                  />
-                ),
-              )}
-            </div>
-
+        {editing && (
+          <>
             <BlockTray
               blocks={blocks}
               selected={selected}
-              inUse={[slots.action, slots.condition].filter(
-                (x): x is string => !!x,
-              )}
+              inUse={[slots.action, slots.condition].filter((x): x is string => !!x)}
               disabled={!editing}
               onSelect={onSelect}
             />
-
             <p className="notice" role="status">
-              {notice ??
-                (selected
-                  ? `Now tap a gap for "${byId(selected)?.label}".`
-                  : "")}
+              {notice ?? (selected ? `Now tap a gap for "${byId(selected)?.label}".` : "")}
             </p>
-
-            {editing && (
-              <div className="test-row">
-                {scene.testNote && (
-                  <span className="test-note">{scene.testNote}</span>
-                )}
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={test}
-                  disabled={!slots.action || !slots.condition}
-                >
-                  Test
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <DragOverlay>
-          {dragging && byId(dragging) && (
-            <span className={`block block-${byId(dragging)!.kind} dragging`}>
-              <BlockFace block={byId(dragging)!} />
-            </span>
-          )}
-        </DragOverlay>
-      </DndContext>
-
-      {phase === "edit" && !result && (
-        <Narration lines={scene.lines} speakers={chapter.speakers} />
-      )}
-      {status && (
-        <p className="run-status" role="status">
-          {status}
-        </p>
-      )}
-
-      {outcome && (
-        <div
-          className={`outcome outcome-${outcome.kind}`}
-          data-outcome={outcome.kind}
-        >
-          <Narration lines={outcome.lines} speakers={chapter.speakers} />
-          <div className="outcome-buttons">
-            {outcome.canContinue && outcome.offerImprove && (
-              <button type="button" onClick={() => setPhase("edit")}>
-                Make it better
-              </button>
-            )}
-            {!outcome.canContinue && (
+            <div className="test-row">
+              {scene.testNote && <span className="test-note">{scene.testNote}</span>}
               <button
                 type="button"
                 className="primary"
-                onClick={() => setPhase("edit")}
+                onClick={test}
+                disabled={!slots.action || !slots.condition}
               >
-                Change the rule
+                Test
               </button>
-            )}
-            {outcome.canContinue && (
-              <ContinueButton label="Continue" onClick={onNext} />
-            )}
+            </div>
+          </>
+        )}
+
+        {phase === "running" && (
+          <p className="run-status" role="status">
+            Testing… step {index}
+          </p>
+        )}
+
+        {outcome && (
+          <div className={`outcome outcome-${outcome.kind}`} data-outcome={outcome.kind}>
+            <Narration lines={outcome.lines} speakers={chapter.speakers} chapterId={chapter.id} />
+            <div className="outcome-buttons">
+              {outcome.canContinue && outcome.offerImprove && (
+                <button type="button" onClick={() => setPhase("edit")}>
+                  Make it better
+                </button>
+              )}
+              {!outcome.canContinue && (
+                <button type="button" className="primary" onClick={() => setPhase("edit")}>
+                  Change the rule
+                </button>
+              )}
+              {outcome.canContinue && <ContinueButton label="Continue" onClick={onNext} />}
+            </div>
           </div>
-        </div>
-      )}
-    </SceneFrame>
+        )}
+      </SceneFrame>
+
+      <DragOverlay>
+        {dragging && byId(dragging) && (
+          <span className={`block block-${byId(dragging)!.kind} dragging`}>
+            <BlockFace block={byId(dragging)!} />
+          </span>
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 }

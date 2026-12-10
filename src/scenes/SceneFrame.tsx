@@ -10,27 +10,38 @@ const BEATS = [
 interface Props {
   beat: string;
   heading: string;
+  /** The picture: left column on wide screens, top on narrow ones. */
+  art?: ReactNode;
+  /** Words and controls: right column. */
   children: ReactNode;
 }
 
-/** Shared layout: beat strip, a heading that takes focus on arrival, then the scene. */
-export function SceneFrame({ beat, heading, children }: Props) {
+/** Shared layout: beat strip, a heading that takes focus on arrival, then picture + words. */
+export function SceneFrame({ beat, heading, art, children }: Props) {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => h.current?.focus(), [heading]);
 
   return (
     <section className={`scene scene-${beat}`}>
-      <ol className="beats" aria-label="Steps">
-        {BEATS.map((b, i) => (
-          <li key={b.beat} aria-current={b.beat === beat ? "step" : undefined}>
-            <span className="beat-num">{i + 1}</span> {b.label}
-          </li>
-        ))}
-      </ol>
-      <h2 ref={h} tabIndex={-1}>
-        {heading}
-      </h2>
-      {children}
+      <header className="scene-head">
+        <ol className="beats" aria-label="Steps">
+          {BEATS.map((b, i) => (
+            <li
+              key={b.beat}
+              aria-current={b.beat === beat ? "step" : undefined}
+            >
+              <span className="beat-num">{i + 1}</span> {b.label}
+            </li>
+          ))}
+        </ol>
+        <h2 ref={h} tabIndex={-1}>
+          {heading}
+        </h2>
+      </header>
+      <div className={`scene-body ${art ? "with-art" : ""}`}>
+        {art && <div className="scene-art">{art}</div>}
+        <div className="scene-text">{children}</div>
+      </div>
     </section>
   );
 }

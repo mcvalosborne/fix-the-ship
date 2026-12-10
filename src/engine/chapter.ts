@@ -353,3 +353,24 @@ export function loadChapter(data: unknown): Chapter {
   if (!ok) throw new Error(`Invalid chapter:\n  ${errors.join("\n  ")}`);
   return data as Chapter;
 }
+
+/** An answer's label as a line, so it can be read aloud like any other line. */
+export function answerLine(scene: DiagnoseScene, answer: Answer): Line {
+  return { id: `${scene.id}.${answer.id}`, speaker: 'computer', text: answer.label };
+}
+
+/** Every line a child can hear in a chapter: what the audio generator records. */
+export function speakableLines(chapter: ReadyChapter): Line[] {
+  const out: Line[] = [];
+  for (const s of chapter.scenes) {
+    out.push(...s.lines);
+    if (s.beat === 'inspect') s.hotspots.forEach((h) => out.push(...h.lines));
+    if (s.beat === 'diagnose') {
+      out.push(s.question);
+      s.answers.forEach((a) => out.push(answerLine(s, a), ...a.lines));
+    }
+    if (s.beat === 'fix') Object.values(s.outcomes).forEach((o) => out.push(...o.lines));
+    if (s.beat === 'debrief') out.push(...s.card);
+  }
+  return out;
+}

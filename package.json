@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "audio": "node --env-file=.env scripts/generate-audio.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

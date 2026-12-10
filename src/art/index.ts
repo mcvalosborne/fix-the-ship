@@ -13,6 +13,8 @@ export interface StageProps {
   show?: string[];
   /** Someone outside the robot is watching (e.g. the captain), by speaker id. */
   watcher?: string;
+  /** The robot is fixed and pleased (debrief). */
+  happy?: boolean;
 }
 
 /** One stage per chapter. A new chapter adds its art here; no engine changes. */

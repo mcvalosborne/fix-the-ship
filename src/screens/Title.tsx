@@ -1,3 +1,4 @@
+import { TitleShip } from "../art/TitleShip.tsx";
 interface Props {
   canCarryOn: boolean;
   onStart: () => void;
@@ -7,6 +8,7 @@ interface Props {
 export function Title({ canCarryOn, onStart, onCarryOn }: Props) {
   return (
     <main className="app title-screen">
+      <TitleShip />
       <h1>Fix the Ship</h1>
       <p className="tagline">
         The robot crew have gone wrong. Can you fix them?

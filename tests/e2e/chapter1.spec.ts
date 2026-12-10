@@ -7,7 +7,7 @@ type Press = (page: Page, name: string | RegExp) => Promise<void>;
 const tabTo: Press = async (page, name) => {
   const target = page.getByRole("button", { name });
   await expect(target).toBeEnabled();
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 80; i++) {
     if (await target.evaluate((el) => el === document.activeElement)) {
       await page.keyboard.press("Enter");
       return;
@@ -283,13 +283,13 @@ test("drag blocks into the gaps, then watch the test play out", async ({
   // Animated: the gauge passes through levels before reaching FULL.
   await expect(page.getByText(/Testing… step \d+/)).toBeVisible();
   await expect(
-    page.getByRole("figure", { name: /Fuel gauge: \d+ of 10/ }),
+    page.getByRole("img", { name: /Fuel gauge: \d+ of 10/ }),
   ).toBeVisible();
   await expect(page.locator('[data-outcome="success"]')).toBeVisible({
     timeout: 5000,
   });
   await expect(
-    page.getByRole("figure", { name: "Fuel gauge: FULL" }),
+    page.getByRole("img", { name: "Fuel gauge: FULL" }),
   ).toBeVisible();
   await page.screenshot({
     path: `test-results/m4-${info.project.name}-success.png`,

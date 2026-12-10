@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { stages } from "../art/index.ts";
-import { Narration } from "../components/Narration.tsx";
-import type { DiagnoseScene, SymptomScene } from "../engine/chapter.ts";
-import { runRule } from "../engine/simulator.ts";
+import { ListenButton, Narration } from "../components/Narration.tsx";
+import { answerLine, type DiagnoseScene } from "../engine/chapter.ts";
+import { brokenRoom } from "./brokenRoom.ts";
 import { ContinueButton, SceneFrame } from "./SceneFrame.tsx";
 import type { SceneProps } from "./types.ts";
 
@@ -14,17 +14,7 @@ export function Diagnose({
   const Stage = stages[chapter.id];
   const [ruledOut, setRuledOut] = useState<string[]>([]);
   const [last, setLast] = useState<string | null>(null);
-
-  const brokenRule = (
-    chapter.scenes.find((s) => s.beat === "symptom") as SymptomScene | undefined
-  )?.demoRule;
-  const state = useMemo(
-    () =>
-      brokenRule
-        ? runRule(chapter.simulation, brokenRule).frames.at(-1)!
-        : chapter.simulation.initialState,
-    [chapter, brokenRule],
-  );
+  const room = useMemo(() => brokenRoom(chapter), [chapter]);
 
   const picked = scene.answers.find((a) => a.id === last);
   const solved = picked?.correct === true;
@@ -36,13 +26,27 @@ export function Diagnose({
   };
 
   return (
-    <SceneFrame beat="diagnose" heading={scene.question.text}>
-      <Stage
-        state={state}
-        alarm={!solved}
-        show={picked?.show ? [picked.show] : []}
+    <SceneFrame
+      beat="diagnose"
+      heading={scene.question.text}
+      art={
+        <Stage
+          state={room.state}
+          alarm={!solved}
+          show={picked?.show ? [picked.show] : []}
+        />
+      }
+    >
+      <ListenButton
+        lines={[scene.question, ...scene.answers.filter((a) => !ruledOut.includes(a.id)).map((a) => answerLine(scene, a))]}
+        chapterId={chapter.id}
+        playKey={`question:${ruledOut.join(",")}`}
+        label="Read the question and answers"
       />
-      <Narration lines={scene.lines} speakers={chapter.speakers} />
+      <Narration lines={scene.lines}
+        speakers={chapter.speakers}
+        chapterId={chapter.id}
+      />
       <div className="answers" role="group" aria-label={scene.question.text}>
         {scene.answers.map((a) => {
           const out = ruledOut.includes(a.id);
@@ -63,10 +67,17 @@ export function Diagnose({
           );
         })}
       </div>
-      {picked && <Narration lines={picked.lines} speakers={chapter.speakers} />}
+      {picked && (
+        <Narration
+          key={picked.id}
+          lines={picked.lines}
+          speakers={chapter.speakers}
+          chapterId={chapter.id}
+        />
+      )}
       {solved && (
         <ContinueButton
-          label={scene.continueLabel ?? "Fix ENGINE-1"}
+          label={scene.continueLabel ?? `Fix ${chapter.crew}`}
           onClick={onNext}
         />
       )}

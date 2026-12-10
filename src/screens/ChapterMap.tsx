@@ -1,3 +1,4 @@
+import { CrewBadge } from "../art/TitleShip.tsx";
 import { useEffect, useRef } from "react";
 import type { Chapter, ReadyChapter } from "../engine/chapter.ts";
 import type { Progress } from "../engine/progress.ts";
@@ -26,18 +27,21 @@ export function ChapterMap({ chapters, progress, onPlay, onBack }: Props) {
               key={c.id}
               className={`crew ${c.status} ${done ? "fixed" : ""}`}
             >
-              <span className="crew-name">{c.crew}</span>
-              {c.status === "ready" ? (
-                <>
-                  <span className="crew-status">
-                    {done ? "✓ Fixed" : "Needs fixing"}
-                  </span>
-                  <button type="button" onClick={() => onPlay(c)}>
-                    {done ? "Play again" : "Play"}
-                  </button>
-                </>
-              ) : (
-                <span className="crew-status">Coming later</span>
+              <CrewBadge ready={c.status === "ready"} />
+              <span className="crew-text">
+                <span className="crew-name">{c.crew}</span>
+                <span className="crew-status">
+                  {c.status === "ready"
+                    ? done
+                      ? "✓ Fixed"
+                      : "Needs fixing"
+                    : "Coming later"}
+                </span>
+              </span>
+              {c.status === "ready" && (
+                <button type="button" onClick={() => onPlay(c)}>
+                  {done ? "Play again" : "Play"}
+                </button>
               )}
             </li>
           );

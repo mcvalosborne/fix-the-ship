@@ -265,6 +265,11 @@
           "canContinue": true,
           "lines": [
             {
+              "id": "r1",
+              "speaker": "computer",
+              "text": "ENGINE-1 stopped after 10 steps."
+            },
+            {
               "id": "o1",
               "speaker": "engine-1",
               "text": "Adding fuel. The tank is full. Stopping!"
@@ -303,6 +308,11 @@
           "offerImprove": true,
           "lines": [
             {
+              "id": "r2",
+              "speaker": "computer",
+              "text": "ENGINE-1 stopped after 10 steps."
+            },
+            {
               "id": "o6",
               "speaker": "captain",
               "text": "Stop! Phew, the tank is full."
@@ -323,6 +333,11 @@
           "kind": "never-stops",
           "canContinue": false,
           "lines": [
+            {
+              "id": "r3",
+              "speaker": "computer",
+              "text": "ENGINE-1 kept going. The ship stopped the test after 30 steps."
+            },
             {
               "id": "o9",
               "speaker": "computer",
@@ -365,6 +380,11 @@
           "kind": "never-stops",
           "canContinue": false,
           "lines": [
+            {
+              "id": "r4",
+              "speaker": "computer",
+              "text": "ENGINE-1 kept going. The ship stopped the test after 30 steps."
+            },
             {
               "id": "o15",
               "speaker": "computer",

@@ -9,6 +9,7 @@ import {
   type Progress,
 } from "./engine/progress.ts";
 import { SceneView } from "./scenes/index.tsx";
+import { stop as stopNarration } from "./audio/player.ts";
 import { ChapterMap } from "./screens/ChapterMap.tsx";
 import { Title } from "./screens/Title.tsx";
 
@@ -60,6 +61,7 @@ export function App() {
     chapter.scenes.find((s) => s.id === sceneId) ?? chapter.scenes[0];
 
   const next = () => {
+    stopNarration();
     if (scene.next === CHAPTER_MAP) {
       setProgress((p) => completeChapter(p, chapter.id, chapter.start));
       setScreen({ name: "map" });
