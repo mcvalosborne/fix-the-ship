@@ -67,3 +67,14 @@ describe('every line a child can hear has an up-to-date recording', () => {
       );
     });
 });
+
+describe('speaker sounds', () => {
+  it('plays only when the computer or ENGINE-1 takes over from someone else', async () => {
+    const { chirpBefore } = await import('../src/audio/chirps.ts');
+    const s = (...xs: string[]) => xs.map((speaker) => ({ speaker }));
+    expect(chirpBefore(s('captain', 'captain', 'engine-1', 'captain'))).toEqual([false, false, true, false]);
+    expect(chirpBefore(s('computer', 'computer', 'engine-1', 'engine-1', 'computer'))).toEqual([
+      true, false, true, false, true,
+    ]);
+  });
+});

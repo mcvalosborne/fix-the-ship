@@ -8,6 +8,7 @@
 
 import manifest from "./manifest.json";
 import { lineHash } from "./hash.ts";
+import { chirpBefore, playChirp, primeChirps } from "./chirps.ts";
 
 const files = import.meta.glob<string>("./**/*.mp3", {
   query: "?url",
@@ -83,6 +84,7 @@ export const hasHeard = (chapterId: string, id: string) => heard.has(`${chapterI
 
 /** Call inside a tap handler (e.g. Start) so later narration may play on iPads. */
 export function primeAudio() {
+  primeChirps();
   const a = element();
   const first = Object.values(files)[0];
   if (!first || !a.paused) return;
@@ -154,10 +156,13 @@ export async function play(key: string, lines: Speakable[]): Promise<boolean> {
   // Lines about to be read lose their tick until they are read again.
   lines.forEach((l) => heard.delete(lineKey(l)));
   notify();
-  for (const line of lines) {
+  const withSound = chirpBefore(lines);
+  for (const [i, line] of lines.entries()) {
     if (cancelled) return false;
     currentLine = lineKey(line);
     notify();
+    if (withSound[i] && canSpeak(line)) await playChirp(line.speaker);
+    if (cancelled) return false;
     const read = await playOne(line);
     if (cancelled) return false;
     if (read) heard.add(lineKey(line));
