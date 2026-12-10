@@ -130,3 +130,32 @@ export function playChirp(speaker: string): Promise<void> {
   const len = chirp(c, c.currentTime + 0.01);
   return new Promise((r) => setTimeout(r, len * 1000 + 60));
 }
+
+// ---- PIP's sound effects ----
+
+/** Hop: a quick rising blip. Boing: a soft wobbly drop. Yay: three happy notes. */
+const sfx: Record<"hop" | "boing" | "yay", Chirp> = {
+  hop: (c, at) => {
+    tone(c, at, 520, 0.08, "triangle", VOLUME * 0.8, 880);
+    return 0.09;
+  },
+  boing: (c, at) => {
+    tone(c, at, 300, 0.32, "sine", VOLUME * 1.2, 110);
+    tone(c, at, 306, 0.32, "triangle", VOLUME * 0.4, 112);
+    return 0.33;
+  },
+  yay: (c, at) => {
+    [660, 830, 990].forEach((f, i) => tone(c, at + i * 0.1, f, 0.14, "sine", VOLUME));
+    return 0.4;
+  },
+};
+
+export type Sfx = keyof typeof sfx;
+
+/** Play a sound effect now. Does nothing if the device can't play sound yet. */
+export function playSfx(name: Sfx) {
+  const c = context();
+  if (!c) return;
+  if (c.state === "suspended") void c.resume().catch(() => {});
+  if (c.state === "running") sfx[name](c, c.currentTime + 0.01);
+}

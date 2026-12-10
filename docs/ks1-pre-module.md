@@ -26,7 +26,7 @@ can blend simple words with one sound per letter (c-a-t) by the spring term.
 
 Rules for this module:
 
-- **Everything is spoken.** Read aloud is always on. Text is there to sound out, not needed.
+- **Everything is spoken.** Read aloud is on by default (the grown-up can switch it off). Text is there to sound out, not needed.
 - **On-screen words are decodable or very common.** Short words with one sound per letter,
   plus a few common "tricky" words.
 - **One to three words per caption** on buttons and cards. Narration lines up to 8 words.

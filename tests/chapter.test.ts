@@ -115,12 +115,12 @@ describe("CLI (what CI runs)", () => {
   it("exits 0 on the real chapters", () => {
     const r = run();
     expect(r.code).toBe(0);
-    expect(r.out).toMatch(/6\/6 chapters valid/);
+    expect(r.out).toMatch(/7\/7 modules valid/);
   });
 
   it("exits 1 on the broken fixture", () => {
     const r = run("tests/fixtures/broken-chapter.json");
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/0\/1 chapters valid/);
+    expect(r.out).toMatch(/0\/1 modules valid/);
   });
 });

@@ -258,5 +258,110 @@
     "file": "ch1-engine/s4.mp3",
     "hash": "dc0d10ec",
     "voice": "JBFqnCBsd6RMkjVDRZzb"
+  },
+  "pip/l1a": {
+    "file": "pip/l1a.mp3",
+    "hash": "e78bda31",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l2a": {
+    "file": "pip/l2a.mp3",
+    "hash": "30e430f1",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l2b": {
+    "file": "pip/l2b.mp3",
+    "hash": "e137b921",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l3a": {
+    "file": "pip/l3a.mp3",
+    "hash": "9696e033",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l3b": {
+    "file": "pip/l3b.mp3",
+    "hash": "49344f63",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l4a": {
+    "file": "pip/l4a.mp3",
+    "hash": "84d9757d",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l4b": {
+    "file": "pip/l4b.mp3",
+    "hash": "af6a694a",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l5a": {
+    "file": "pip/l5a.mp3",
+    "hash": "bf97b91c",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/l5b": {
+    "file": "pip/l5b.mp3",
+    "hash": "bfc6077d",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/o1": {
+    "file": "pip/o1.mp3",
+    "hash": "1d16b1a7",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/o2": {
+    "file": "pip/o2.mp3",
+    "hash": "5dd50a7a",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/o3": {
+    "file": "pip/o3.mp3",
+    "hash": "ac2df05c",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/p0": {
+    "file": "pip/p0.mp3",
+    "hash": "99e2d1bc",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/p1": {
+    "file": "pip/p1.mp3",
+    "hash": "8e405f27",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s1": {
+    "file": "pip/s1.mp3",
+    "hash": "446b15a2",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s2": {
+    "file": "pip/s2.mp3",
+    "hash": "093fc99e",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s3": {
+    "file": "pip/s3.mp3",
+    "hash": "94ef58d4",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s4": {
+    "file": "pip/s4.mp3",
+    "hash": "db61809d",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s5": {
+    "file": "pip/s5.mp3",
+    "hash": "70437ce0",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s6": {
+    "file": "pip/s6.mp3",
+    "hash": "0bc041f1",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "pip/s7": {
+    "file": "pip/s7.mp3",
+    "hash": "134c8351",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
   }
 }

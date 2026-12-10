@@ -12,9 +12,15 @@ import { SceneView } from "./scenes/index.tsx";
 import { stop as stopNarration } from "./audio/player.ts";
 import { ChapterMap } from "./screens/ChapterMap.tsx";
 import { Title } from "./screens/Title.tsx";
+import pipData from "./pip/pip.json";
+import { PipGame } from "./pip/PipGame.tsx";
+import type { PipModule } from "./engine/pip.ts";
+
+const pip = pipData as unknown as PipModule;
+const PIP_DONE = "done";
 
 type Screen =
-  { name: "title" } | { name: "map" } | { name: "play"; chapterId: string };
+  { name: "title" } | { name: "map" } | { name: "pip" } | { name: "play"; chapterId: string };
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: "title" });
@@ -38,6 +44,37 @@ export function App() {
         canCarryOn={hasCheckpoint}
         onStart={() => play(ch1, true)}
         onCarryOn={() => play(ch1, false)}
+        onPip={() => setScreen({ name: "pip" })}
+      />
+    );
+  }
+
+  if (screen.name === "pip") {
+    // Checkpoint: the level reached. Finished players start again at level 1.
+    const savedPip = progress.chapters[pip.id];
+    const found = pip.levels.findIndex((l) => l.id === savedPip?.scene);
+    const levelIndex =
+      savedPip?.scene === PIP_DONE ? pip.levels.length : Math.max(0, found);
+    return (
+      <PipGame
+        module={pip}
+        levelIndex={levelIndex}
+        onLevel={(i) =>
+          setProgress((p) =>
+            i >= pip.levels.length
+              ? completeChapter(p, pip.id, PIP_DONE)
+              : atScene(p, pip.id, pip.levels[i].id),
+          )
+        }
+        onDone={() => {
+          stopNarration();
+          setProgress((p) => completeChapter(p, pip.id, pip.levels[0].id));
+          setScreen({ name: "title" });
+        }}
+        onExit={() => {
+          stopNarration();
+          setScreen({ name: "title" });
+        }}
       />
     );
   }

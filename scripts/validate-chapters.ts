@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { validateChapter } from "../src/engine/chapter.ts";
+import { validatePip } from "../src/engine/pip.ts";
 
 const dir = "src/chapters";
 const files = process.argv.slice(2).length
@@ -11,7 +12,8 @@ const files = process.argv.slice(2).length
   : readdirSync(dir)
       .filter((f) => f.endsWith(".json"))
       .sort()
-      .map((f) => join(dir, f));
+      .map((f) => join(dir, f))
+      .concat("src/pip/pip.json");
 
 let failed = 0;
 for (const file of files) {
@@ -23,7 +25,7 @@ for (const file of files) {
     failed++;
     continue;
   }
-  const { ok, errors } = validateChapter(data);
+  const { ok, errors } = file.endsWith("pip.json") ? validatePip(data) : validateChapter(data);
   if (ok) {
     console.log(`✓ ${file}`);
   } else {
@@ -33,5 +35,5 @@ for (const file of files) {
   }
 }
 
-console.log(`\n${files.length - failed}/${files.length} chapters valid`);
+console.log(`\n${files.length - failed}/${files.length} modules valid`);
 process.exit(failed ? 1 : 0);

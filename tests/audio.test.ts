@@ -78,3 +78,13 @@ describe('speaker sounds', () => {
     ]);
   });
 });
+
+describe("every PIP line has an up-to-date recording", async () => {
+  const { pipLines } = await import("../src/engine/pip.ts");
+  const pip = JSON.parse(readFileSync("src/pip/pip.json", "utf8"));
+  it.each(pipLines(pip).map((l) => [l.id, l] as const))("pip/%s", (_, line) => {
+    const e = entries[`pip/${line.id}`];
+    expect(e, "no recording: run npm run audio").toBeDefined();
+    expect(e.hash, "words changed since recording: run npm run audio").toBe(lineHash(line.speaker, line.text));
+  });
+});

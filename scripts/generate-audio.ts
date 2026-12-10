@@ -23,6 +23,7 @@ import {
   speakableLines,
   type ReadyChapter,
 } from "../src/engine/chapter.ts";
+import { pipLines, type PipModule } from "../src/engine/pip.ts";
 
 const API = "https://api.elevenlabs.io";
 const AUDIO_DIR = "src/audio";
@@ -80,6 +81,15 @@ async function listVoices() {
   }
 }
 
+/** Every module a child can hear: the ready chapters plus the PIP module. */
+function readModules(): { id: string; lines: { id: string; speaker: string; text: string }[] }[] {
+  const pip = JSON.parse(readFileSync("src/pip/pip.json", "utf8")) as PipModule;
+  return [
+    ...readChapters().map((c) => ({ id: c.id, lines: speakableLines(c) })),
+    { id: pip.id, lines: pipLines(pip) },
+  ];
+}
+
 function readChapters(): ReadyChapter[] {
   return readdirSync("src/chapters")
     .filter((f) => f.endsWith(".json"))
@@ -130,8 +140,8 @@ async function generate() {
     hash: string;
   }[] = [];
 
-  for (const chapter of readChapters()) {
-    for (const line of speakableLines(chapter)) {
+  for (const chapter of readModules()) {
+    for (const line of chapter.lines) {
       const k = `${chapter.id}/${line.id}`;
       wanted.add(k);
       const voice = config.speakers[line.speaker];

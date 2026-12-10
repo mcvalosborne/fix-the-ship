@@ -763,3 +763,207 @@ div.rule-card {
   color: var(--ink-soft);
   padding: 14px 8px;
 }
+
+/* ================= PIP (ages 5 to 7) ================= */
+.pip-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  min-height: 56px;
+  padding: 4px 18px 4px 8px;
+  font-weight: 800;
+  background: var(--card);
+}
+.pip-age {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.pip-head .pip-title {
+  margin: 0;
+}
+.beats li.done .beat-num {
+  background: var(--ok);
+  color: #fff;
+}
+.pip-board {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+.pip-board > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pip-pos {
+  transition: transform 0.32s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+.pip-body .pip-body,
+.pip .pip-body {
+  transform-origin: 50px 88px;
+}
+.pip-idle .pip-body {
+  animation: pip-bob 2.4s ease-in-out infinite;
+}
+.pip-bump .pip-body {
+  animation: pip-bump 0.4s ease-out;
+}
+.pip-happy .pip-body {
+  animation: pip-hop 0.7s ease-in-out infinite;
+}
+@keyframes pip-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes pip-bump {
+  30% {
+    transform: translateX(-6px) rotate(-8deg);
+  }
+  60% {
+    transform: translateX(4px) rotate(5deg);
+  }
+}
+@keyframes pip-hop {
+  40% {
+    transform: translateY(-14px) scaleY(1.05);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.92);
+  }
+}
+.pip-squares {
+  position: absolute;
+  /* Matches the board inside the SVG viewBox padding (10 of 420 each side). */
+  inset: 2.38%;
+  display: grid;
+}
+.pip-square {
+  min-height: 0;
+  border: 3px dashed transparent;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.pip-square:hover:not(:disabled),
+.pip-square:focus-visible {
+  border-color: var(--teal);
+  background: rgba(47, 127, 124, 0.08);
+}
+.pip-square.picked {
+  border: 4px solid var(--fuel);
+}
+.pip-square:disabled {
+  background: transparent;
+  opacity: 1;
+}
+.pip-program {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 8px;
+  flex-wrap: wrap;
+}
+.pip-box {
+  width: 76px;
+  height: 76px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 16px;
+  border-width: 3px;
+  background: var(--card);
+}
+.pip-box.empty {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+.pip-box:disabled {
+  opacity: 1;
+}
+.pip-box.selected {
+  outline: 5px solid var(--fuel);
+  outline-offset: 3px;
+}
+.pip-box.running {
+  background: var(--do);
+  transform: translateY(-4px);
+}
+.pip-num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.pip-word {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.pip-cards {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.pip-card {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--do);
+  border-radius: 16px;
+}
+.pip-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.pip-go {
+  min-width: 140px;
+  min-height: 64px;
+  font-size: 1.3rem;
+}
+.pip-exit {
+  position: fixed;
+  left: 16px;
+  bottom: 12px;
+  font-size: 0.8rem;
+  min-height: 48px;
+  box-shadow: none;
+  background: transparent;
+  border-width: 2px;
+}
+.pip-done-art {
+  display: grid;
+  place-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-pos {
+    transition: none;
+  }
+  .pip-idle .pip-body,
+  .pip-bump .pip-body,
+  .pip-happy .pip-body {
+    animation: none;
+  }
+}
+
+.title-screen .pip-start {
+  display: flex;
+  margin: 14px auto 0;
+}
+.title-screen .read-aloud-toggle {
+  display: block;
+  margin: 12px auto 0;
+}
