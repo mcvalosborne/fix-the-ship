@@ -25,6 +25,8 @@ export type Effect =
 export interface ActionDef {
   id: string;
   label: string;
+  /** What the robot says each time it does this. */
+  says?: string;
   effects: Effect[];
 }
 

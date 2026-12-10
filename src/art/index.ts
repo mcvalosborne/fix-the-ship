@@ -11,6 +11,8 @@ export interface StageProps {
   looked?: Record<string, boolean>;
   /** Evidence pictures to show, by id (e.g. a diagnose answer's `show`). */
   show?: string[];
+  /** Someone outside the robot is watching (e.g. the captain), by speaker id. */
+  watcher?: string;
 }
 
 /** One stage per chapter. A new chapter adds its art here; no engine changes. */

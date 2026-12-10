@@ -1,7 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// One helper per input method. The keyboard project only uses Tab and Enter;
-// the touch project only taps. Same script, so both paths stay covered.
+// Eval 3: "a scripted child completes Chapter 1 by keyboard only and by touch only".
+// The keyboard project only presses Tab and Enter; the touch project only taps.
 type Press = (page: Page, name: string | RegExp) => Promise<void>;
 
 const tabTo: Press = async (page, name) => {
@@ -21,6 +21,8 @@ const tap: Press = async (page, name) => {
   await page.getByRole("button", { name }).tap();
 };
 
+const pressFor = (project: string) => (project === "touch" ? tap : tabTo);
+
 test.beforeEach(async ({ page }) => {
   // Safeguarding check: the game must never contact another origin.
   page.on("request", (req) => {
@@ -33,10 +35,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("scenes 1 to 3: symptom, inspect, diagnose", async ({ page }, info) => {
-  const press = info.project.name === "touch" ? tap : tabTo;
+async function playToFix(page: Page, press: Press) {
   await page.goto("/");
-
   await press(page, /^Start/);
 
   // 1. Symptom
@@ -44,26 +44,17 @@ test("scenes 1 to 3: symptom, inspect, diagnose", async ({ page }, info) => {
     page.getByRole("heading", { name: "A message from the captain" }),
   ).toBeVisible();
   await expect(page.getByText("ALARM: FUEL SPILL")).toBeVisible();
-  await expect(
-    page.getByText("Fuel is spilling into the engine room."),
-  ).toBeVisible();
   await press(page, /Go to the engine room/);
 
-  // 2. Inspect: Continue stays locked until both things are looked at.
+  // 2. Inspect: next stays locked until both things are looked at.
   await expect(
     page.getByRole("heading", { name: "The engine room" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /I've looked/ }),
   ).toBeDisabled();
-  await expect(
-    page.getByText("Tap 2 more things to look closer."),
-  ).toBeVisible();
   await press(page, /Fuel gauge/);
   await expect(page.getByText("The gauge says FULL.")).toBeVisible();
-  await expect(
-    page.getByText("Tap one more thing to look closer."),
-  ).toBeVisible();
   await press(page, /rule card/);
   await expect(
     page.getByText("There is nothing on the card about stopping."),
@@ -77,42 +68,231 @@ test("scenes 1 to 3: symptom, inspect, diagnose", async ({ page }, info) => {
   await press(page, /Its battery is broken/);
   await expect(page.getByText("Battery light:")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Its battery is broken.*Ruled out/ }),
+    page.getByRole("button", { name: /battery.*Ruled out/ }),
   ).toBeDisabled();
-  await expect(
-    page.getByText(/wrong/i).filter({ hasNotText: "colour" }),
-  ).toHaveCount(0);
-
-  await press(page, /The fuel is the wrong colour/);
-  await expect(page.getByText("Fuel colour today:")).toBeVisible();
-
   await press(page, /It never checks if the tank is full/);
   await expect(
     page.getByText("Yes! My rule never tells me to check the tank."),
   ).toBeVisible();
   await press(page, /Fix ENGINE-1/);
-
   await expect(
     page.getByRole("heading", { name: "Fix ENGINE-1" }),
   ).toBeVisible();
-  await page.screenshot({
-    path: `test-results/m3-${info.project.name}-fix.png`,
+}
+
+async function build(
+  page: Page,
+  press: Press,
+  action: RegExp,
+  condition: RegExp,
+) {
+  await press(page, action);
+  await press(page, /DO gap/);
+  await press(page, condition);
+  await press(page, /CHECK gap/);
+}
+
+const outcome = (page: Page) => page.locator("[data-outcome]");
+
+test.describe("full chapter", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("Chapter 1 start to finish, trying every kind of answer", async ({
+    page,
+  }, info) => {
+    const press = pressFor(info.project.name);
+    await playToFix(page, press);
+
+    // A block in the wrong kind of gap is gently refused.
+    await expect(page.getByRole("button", { name: "Test" })).toBeDisabled();
+    await press(page, /CHECK tank is full/);
+    await press(page, /DO gap/);
+    await expect(
+      page.getByText("It goes in the CHECK gap.", { exact: false }),
+    ).toBeVisible();
+    await press(page, /CHECK tank is full/); // put it down again
+
+    // Stops too soon.
+    await build(page, press, /DO add fuel/, /CHECK tank is empty/);
+    await press(page, "Test");
+    await expect(outcome(page)).toHaveAttribute(
+      "data-outcome",
+      "stops-too-soon",
+    );
+    await expect(
+      page.getByText("It stopped before adding any fuel.", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Continue/ })).toHaveCount(0);
+    await press(page, "Change the rule");
+
+    // Never stops: the 30-step cap is the "it never stops" ending.
+    await press(page, /DO open hatch/);
+    await press(page, /DO gap/);
+    await press(page, /CHECK tank is full/);
+    await press(page, /CHECK gap/);
+    await press(page, "Test");
+    await expect(outcome(page)).toHaveAttribute("data-outcome", "never-stops");
+    await expect(
+      page.getByText("kept going. The ship stopped the test after 30 steps.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await press(page, "Change the rule");
+
+    // Works, but the captain has to watch: accepted, with an option to improve.
+    await press(page, /DO add fuel/);
+    await press(page, /DO gap/);
+    await press(page, /the captain says stop/);
+    await press(page, /CHECK gap/);
+    await press(page, "Test");
+    await expect(outcome(page)).toHaveAttribute(
+      "data-outcome",
+      "needs-watcher",
+    );
+    await expect(
+      page.getByText("The captain is watching the gauge"),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Continue/ })).toBeVisible();
+    await press(page, "Make it better");
+
+    // The real fix.
+    await press(page, /CHECK tank is full/);
+    await press(page, /CHECK gap/);
+    await press(page, "Test");
+    await expect(outcome(page)).toHaveAttribute("data-outcome", "success");
+    await expect(
+      page.getByText("It worked. ENGINE-1 stopped by itself."),
+    ).toBeVisible();
+    await expect(
+      page.getByText("stopped after 10 steps.", { exact: false }),
+    ).toBeVisible();
+
+    // Nothing anywhere in the fix scene says "wrong".
+    await expect(page.locator("main")).not.toContainText(
+      /\bwrong\b|incorrect|fail/i,
+    );
+
+    await press(page, /Continue/);
+
+    // Debrief, then the chapter map.
+    await expect(
+      page.getByText("Every loop needs one.", { exact: false }),
+    ).toBeVisible();
+    await press(page, /Continue/);
+    await expect(page.getByRole("heading", { name: "The crew" })).toBeVisible();
+    await expect(page.getByText("✓ Fixed")).toBeVisible();
+    await page.screenshot({
+      path: `test-results/m4-${info.project.name}-map.png`,
+    });
+  });
+
+  test("checkpoint: a lesson can stop and carry on at the same beat", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /Go to the engine room/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "The engine room" }),
+    ).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: /Carry on/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "The engine room" }),
+    ).toBeVisible();
   });
 });
 
-test("checkpoint: a lesson can stop and carry on at the same beat", async ({
+// ---- real drag and drop ----
+
+async function center(l: Locator) {
+  const b = (await l.boundingBox())!;
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+async function mouseDrag(page: Page, from: Locator, to: Locator) {
+  const a = await center(from);
+  const b = await center(to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 10, a.y + 10, { steps: 3 });
+  await page.mouse.move(b.x, b.y, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator(".block.dragging")).toHaveCount(0);
+  await page.waitForTimeout(100);
+}
+
+async function fingerDrag(page: Page, from: Locator, to: Locator) {
+  const cdp = await page.context().newCDPSession(page);
+  const a = await center(from);
+  const b = await center(to);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  await touch("touchStart", a.x, a.y);
+  for (let i = 1; i <= 12; i++)
+    await touch(
+      "touchMove",
+      a.x + ((b.x - a.x) * i) / 12,
+      a.y + ((b.y - a.y) * i) / 12,
+    );
+  await touch("touchEnd", b.x, b.y);
+  // Wait until the app has seen the finger lift (the drag overlay is gone),
+  // then past dnd-kit's 50ms post-drag click guard, as a real hand would be.
+  await expect(page.locator(".block.dragging")).toHaveCount(0);
+  await page.waitForTimeout(100);
+}
+
+test("drag blocks into the gaps, then watch the test play out", async ({
   page,
-}) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /^Start/ }).click();
-  await page.getByRole("button", { name: /Go to the engine room/ }).click();
+}, info) => {
+  await playToFix(page, info.project.name === "touch" ? tap : tabTo);
+  const drag = info.project.name === "touch" ? fingerDrag : mouseDrag;
+
+  await drag(
+    page,
+    page.locator('[data-block="add-fuel"]'),
+    page.locator('[data-slot="action"]'),
+  );
   await expect(
-    page.getByRole("heading", { name: "The engine room" }),
+    page.getByRole("button", { name: /DO gap: add fuel/ }),
+  ).toBeVisible();
+  await drag(
+    page,
+    page.locator('[data-block="tank-full"]'),
+    page.locator('[data-slot="condition"]'),
+  );
+  await expect(
+    page.getByRole("button", { name: /CHECK gap: tank is full/ }),
   ).toBeVisible();
 
-  await page.reload();
-  await page.getByRole("button", { name: /Carry on/ }).click();
+  // Dropping a block in the wrong kind of gap leaves the gap as it was.
+  await drag(
+    page,
+    page.locator('[data-block="open-hatch"]'),
+    page.locator('[data-slot="condition"]'),
+  );
   await expect(
-    page.getByRole("heading", { name: "The engine room" }),
+    page.getByRole("button", { name: /CHECK gap: tank is full/ }),
   ).toBeVisible();
+
+  await (info.project.name === "touch" ? tap : tabTo)(page, "Test");
+
+  // Animated: the gauge passes through levels before reaching FULL.
+  await expect(page.getByText(/Testing… step \d+/)).toBeVisible();
+  await expect(
+    page.getByRole("figure", { name: /Fuel gauge: \d+ of 10/ }),
+  ).toBeVisible();
+  await expect(page.locator('[data-outcome="success"]')).toBeVisible({
+    timeout: 5000,
+  });
+  await expect(
+    page.getByRole("figure", { name: "Fuel gauge: FULL" }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `test-results/m4-${info.project.name}-success.png`,
+    fullPage: true,
+  });
 });

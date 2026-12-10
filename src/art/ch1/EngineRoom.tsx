@@ -11,6 +11,7 @@ export function EngineRoom({
   hotspots,
   looked,
   show,
+  watcher,
 }: StageProps) {
   const fuel = Number(state.fuel ?? 0);
   const spill = Math.max(0, fuel - CAPACITY);
@@ -128,6 +129,11 @@ export function EngineRoom({
           <span className="name-plate">Hatch</span>
         </div>
       </div>
+      {watcher === "captain" && (
+        <div className="evidence watcher" data-watcher="captain">
+          <span aria-hidden="true">👀</span> The captain is watching the gauge
+        </div>
+      )}
       {show?.includes("battery-light") && (
         <div className="evidence" data-evidence="battery-light">
           <span className="light-ok" aria-hidden="true" /> Battery light:{" "}

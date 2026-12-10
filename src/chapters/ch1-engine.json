@@ -26,7 +26,8 @@
             "var": "fuel",
             "by": 1
           }
-        ]
+        ],
+        "says": "Adding fuel!"
       },
       {
         "id": "open-hatch",
@@ -36,7 +37,8 @@
             "op": "toggle",
             "var": "hatchOpen"
           }
-        ]
+        ],
+        "says": "Opening the hatch!"
       }
     ],
     "conditions": [
@@ -381,7 +383,8 @@
           ]
         }
       },
-      "next": "debrief"
+      "next": "debrief",
+      "testNote": "Each test starts with an empty tank."
     },
     {
       "id": "debrief",

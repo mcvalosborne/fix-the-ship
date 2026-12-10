@@ -81,6 +81,8 @@ export interface FixScene extends SceneBase {
   tray: string[];
   /** Keyed "action|condition" for every tray combination. */
   outcomes: Record<string, Outcome>;
+  /** Shown by the Test button, e.g. that each test starts from an empty tank. */
+  testNote?: string;
 }
 
 export interface DebriefScene extends SceneBase {
@@ -252,6 +254,7 @@ export function validateChapter(data: unknown): ValidationResult {
         break;
       }
       case "fix":
+        if (scene.testNote !== undefined) checkLabel(`${p}.testNote`, scene.testNote);
         validateFix(scene, p, sim, actionIds, conditionIds, err, checkLines);
         break;
       case "debrief":

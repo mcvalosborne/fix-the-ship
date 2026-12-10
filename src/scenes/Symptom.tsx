@@ -20,7 +20,7 @@ export function Symptom({ chapter, scene, onNext }: SceneProps<SymptomScene>) {
 
   return (
     <SceneFrame beat="symptom" heading="A message from the captain">
-      <Stage state={frame} alarm robotSays="Adding fuel!" />
+      <Stage state={frame} alarm robotSays={chapter.simulation.actions.find((a) => a.id === scene.demoRule?.action)?.says} />
       <Narration lines={scene.lines} speakers={chapter.speakers} />
       <ContinueButton label={scene.continueLabel} onClick={onNext} />
     </SceneFrame>

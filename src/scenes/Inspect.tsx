@@ -43,7 +43,7 @@ export function Inspect({ chapter, scene, onNext }: SceneProps<InspectScene>) {
       <Stage
         state={state}
         alarm
-        robotSays="Adding fuel!"
+        robotSays={chapter.simulation.actions.find((a) => a.id === brokenRule?.action)?.says}
         hotspots={stageHotspots}
         looked={looked}
       />

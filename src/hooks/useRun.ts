@@ -17,23 +17,27 @@ export function useRun(
   runKey: unknown = frames,
 ) {
   const last = frames.length - 1;
-  const [index, setIndex] = useState(() => (prefersReducedMotion() ? last : 0));
+  const reduced = prefersReducedMotion();
+  // The index is tagged with the run it belongs to, so a new run never
+  // reports "done" using the previous run's position.
+  const [pos, setPos] = useState({ key: runKey, index: reduced ? last : 0 });
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      setIndex(last);
+    if (reduced) {
+      setPos({ key: runKey, index: last });
       return;
     }
-    setIndex(0);
+    setPos({ key: runKey, index: 0 });
     let i = 0;
     const timer = setInterval(() => {
       i += 1;
-      setIndex(Math.min(i, last));
+      setPos({ key: runKey, index: Math.min(i, last) });
       if (i >= last) clearInterval(timer);
     }, stepMs);
     return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runKey, last, stepMs]);
+  }, [runKey, last, stepMs, reduced]);
 
-  return { frame: frames[Math.min(index, last)], index, done: index >= last };
+  const index =
+    pos.key === runKey ? Math.min(pos.index, last) : reduced ? last : 0;
+  return { frame: frames[index], index, done: index >= last };
 }
