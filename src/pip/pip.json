@@ -1,83 +1,292 @@
 {
   "id": "pip",
-  "speakers": { "computer": "Ship computer" },
+  "speakers": {
+    "computer": "Ship computer"
+  },
   "intro": [
-    { "id": "p0", "speaker": "computer", "text": "This is PIP. PIP can hop!" },
-    { "id": "p1", "speaker": "computer", "text": "PIP needs the spanner to fix the ship." }
+    {
+      "id": "p0",
+      "speaker": "computer",
+      "text": "This is Pip. Pip can hop!"
+    },
+    {
+      "id": "p1",
+      "speaker": "computer",
+      "text": "Pip needs the spanner to fix the ship."
+    }
   ],
   "levels": [
     {
       "id": "one-hop",
       "mode": "build",
-      "grid": { "width": 4, "height": 4, "start": [0, 1], "target": [1, 1], "crates": [] },
+      "grid": {
+        "width": 4,
+        "height": 4,
+        "start": [
+          0,
+          1
+        ],
+        "target": [
+          1,
+          1
+        ],
+        "crates": []
+      },
       "boxes": 1,
-      "palette": ["up", "down", "left", "right"],
-      "lines": [{ "id": "l1a", "speaker": "computer", "text": "Tap an arrow. Then tap Go." }]
+      "palette": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
+      "lines": [
+        {
+          "id": "l1a",
+          "speaker": "computer",
+          "text": "Tap an arrow. Then tap Go."
+        }
+      ],
+      "coach": true,
+      "coachCard": "right"
     },
     {
       "id": "three-hops",
       "mode": "build",
-      "grid": { "width": 4, "height": 4, "start": [0, 3], "target": [2, 2], "crates": [[1, 2]] },
+      "grid": {
+        "width": 4,
+        "height": 4,
+        "start": [
+          0,
+          3
+        ],
+        "target": [
+          2,
+          2
+        ],
+        "crates": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
       "boxes": 3,
-      "palette": ["up", "down", "left", "right"],
+      "palette": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
       "lines": [
-        { "id": "l2a", "speaker": "computer", "text": "PIP needs three hops this time." },
-        { "id": "l2b", "speaker": "computer", "text": "Look out for the box!" }
+        {
+          "id": "l2a",
+          "speaker": "computer",
+          "text": "Pip needs three hops this time."
+        },
+        {
+          "id": "l2b",
+          "speaker": "computer",
+          "text": "Look out for the box!"
+        }
       ]
     },
     {
       "id": "guess",
       "mode": "predict",
-      "grid": { "width": 4, "height": 4, "start": [1, 0], "target": [2, 2], "crates": [[3, 1]] },
+      "grid": {
+        "width": 4,
+        "height": 4,
+        "start": [
+          1,
+          0
+        ],
+        "target": [
+          2,
+          2
+        ],
+        "crates": [
+          [
+            3,
+            1
+          ]
+        ]
+      },
       "boxes": 3,
-      "given": ["down", "down", "right"],
-      "palette": ["up", "down", "left", "right"],
+      "given": [
+        "down",
+        "down",
+        "right"
+      ],
+      "palette": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
       "lines": [
-        { "id": "l3a", "speaker": "computer", "text": "Here are PIP's arrows." },
-        { "id": "l3b", "speaker": "computer", "text": "Where will PIP land? Tap a square." }
-      ]
+        {
+          "id": "l3a",
+          "speaker": "computer",
+          "text": "Here are Pip's arrows."
+        },
+        {
+          "id": "l3b",
+          "speaker": "computer",
+          "text": "Where will Pip land? Tap a square."
+        }
+      ],
+      "coach": true
     },
     {
       "id": "bug",
       "mode": "fix",
-      "grid": { "width": 4, "height": 4, "start": [0, 0], "target": [3, 0], "crates": [[1, 1]] },
+      "grid": {
+        "width": 4,
+        "height": 4,
+        "start": [
+          0,
+          0
+        ],
+        "target": [
+          3,
+          0
+        ],
+        "crates": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
       "boxes": 3,
-      "given": ["right", "down", "right"],
-      "palette": ["up", "down", "left", "right"],
+      "given": [
+        "right",
+        "down",
+        "right"
+      ],
+      "palette": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ],
       "lines": [
-        { "id": "l4a", "speaker": "computer", "text": "Oh no! One arrow is a bug." },
-        { "id": "l4b", "speaker": "computer", "text": "Tap the bug. Then tap the right arrow." }
-      ]
+        {
+          "id": "l4a",
+          "speaker": "computer",
+          "text": "Oh no! One arrow is a bug."
+        },
+        {
+          "id": "l4b",
+          "speaker": "computer",
+          "text": "Tap the bug. Then tap the right arrow."
+        }
+      ],
+      "coach": true
     },
     {
       "id": "stop",
       "mode": "stop",
-      "grid": { "width": 4, "height": 4, "start": [0, 2], "target": [2, 2], "crates": [] },
+      "grid": {
+        "width": 4,
+        "height": 4,
+        "start": [
+          0,
+          2
+        ],
+        "target": [
+          2,
+          2
+        ],
+        "crates": []
+      },
       "boxes": 4,
-      "given": ["right", "right", "right", "right"],
-      "palette": ["stop"],
+      "given": [
+        "right",
+        "right",
+        "right",
+        "right"
+      ],
+      "palette": [
+        "stop"
+      ],
       "lines": [
-        { "id": "l5a", "speaker": "computer", "text": "PIP keeps hopping! Hop, hop, hop…" },
-        { "id": "l5b", "speaker": "computer", "text": "Tap a box to put stop there." }
-      ]
+        {
+          "id": "l5a",
+          "speaker": "computer",
+          "text": "Pip keeps hopping! Hop, hop, hop…"
+        },
+        {
+          "id": "l5b",
+          "speaker": "computer",
+          "text": "Tap a box to put stop there."
+        }
+      ],
+      "coach": true
     }
   ],
   "say": {
-    "reached": [{ "id": "s1", "speaker": "computer", "text": "You did it! PIP got the spanner!" }],
+    "reached": [
+      {
+        "id": "s1",
+        "speaker": "computer",
+        "text": "You did it! Pip got the spanner!"
+      }
+    ],
     "bumped": [
-      { "id": "s2", "speaker": "computer", "text": "Boing! PIP bumped into something." },
-      { "id": "s3", "speaker": "computer", "text": "Which arrow sent PIP that way?" }
+      {
+        "id": "s2",
+        "speaker": "computer",
+        "text": "Boing! Pip bumped into something."
+      },
+      {
+        "id": "s3",
+        "speaker": "computer",
+        "text": "Which arrow sent Pip that way?"
+      }
     ],
     "missed": [
-      { "id": "s4", "speaker": "computer", "text": "PIP stopped. The spanner is not here." },
-      { "id": "s5", "speaker": "computer", "text": "Look at the arrows. Try again." }
+      {
+        "id": "s4",
+        "speaker": "computer",
+        "text": "Pip stopped. The spanner is not here."
+      },
+      {
+        "id": "s5",
+        "speaker": "computer",
+        "text": "Look at the arrows. Try again."
+      }
     ],
-    "guessYes": [{ "id": "s6", "speaker": "computer", "text": "Yes! You knew where PIP would land!" }],
-    "guessNo": [{ "id": "s7", "speaker": "computer", "text": "PIP landed there. Watch the arrows again." }]
+    "guessYes": [
+      {
+        "id": "s6",
+        "speaker": "computer",
+        "text": "Yes! You knew where Pip would land!"
+      }
+    ],
+    "guessNo": [
+      {
+        "id": "s7",
+        "speaker": "computer",
+        "text": "Pip landed there. Watch the arrows again."
+      }
+    ]
   },
   "outro": [
-    { "id": "o1", "speaker": "computer", "text": "You fixed every bug!" },
-    { "id": "o2", "speaker": "computer", "text": "PIP did just what the arrows said." },
-    { "id": "o3", "speaker": "computer", "text": "Robots do just what you tell them." }
+    {
+      "id": "o1",
+      "speaker": "computer",
+      "text": "You fixed every bug!"
+    },
+    {
+      "id": "o2",
+      "speaker": "computer",
+      "text": "Pip did just what the arrows said."
+    },
+    {
+      "id": "o3",
+      "speaker": "computer",
+      "text": "Robots do just what you tell them."
+    }
   ]
 }

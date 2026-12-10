@@ -934,7 +934,7 @@ div.rule-card {
   min-height: 64px;
   font-size: 1.3rem;
 }
-.pip-exit {
+.exit-button {
   position: fixed;
   left: 16px;
   bottom: 12px;
@@ -959,11 +959,222 @@ div.rule-card {
   }
 }
 
-.title-screen .pip-start {
-  display: flex;
-  margin: 14px auto 0;
-}
 .title-screen .read-aloud-toggle {
   display: block;
   margin: 12px auto 0;
+}
+
+/* ---- title: two missions side by side ---- */
+.title-screen {
+  padding-top: 2vh;
+}
+.title-screen .title-art {
+  width: min(400px, 70vw);
+}
+.title-screen h1 {
+  margin: 0 0 14px;
+}
+.missions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .missions {
+    grid-template-columns: 1fr;
+  }
+}
+.mission {
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: var(--lift-big);
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mission h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.mission p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+.mission-stage {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+}
+.mission-pip .mission-stage {
+  background: var(--do);
+}
+.mission-crew .mission-stage {
+  background: var(--check);
+}
+.mission-art {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: scale(1.4);
+}
+.mission-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* ---- Pip: what to do, step by step ---- */
+.pip-steps {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.pip-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.pip-steps li + li::before {
+  content: '→';
+  margin: 0 6px 0 -2px;
+  color: var(--ink-soft);
+}
+.pip-steps li.now {
+  background: #fdf0cf;
+  color: var(--ink);
+  outline: 2px solid var(--fuel);
+}
+.pip-steps li.done {
+  color: var(--ok);
+}
+.pip-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+}
+.pip-steps li.done .pip-step-num {
+  background: var(--ok);
+}
+
+/* ---- Pip's boxes: a rail the cards drop into ---- */
+.pip-rail {
+  position: relative;
+  margin: 12px 0 4px;
+  padding: 18px 12px 10px;
+  background: rgba(34, 48, 74, 0.08);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+.pip-rail-label,
+.pip-tray-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pip-rail-label {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  background: var(--ink);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.pip-rail .pip-program {
+  margin: 0;
+}
+.pip-box.empty {
+  background: rgba(255, 255, 255, 0.6);
+}
+.pip-box.landing > * {
+  visibility: hidden;
+}
+.pip-box.filled:not(.landing) {
+  animation: pip-land 0.25s ease-out;
+}
+@keyframes pip-land {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+.pip-tray {
+  margin-top: 10px;
+}
+.pip-tray-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.pip-tray .pip-cards {
+  margin: 0;
+}
+.pip-card {
+  box-shadow: var(--lift-big);
+}
+
+/* ---- Pip: walkthrough pointer ---- */
+.pip-body {
+  position: relative;
+}
+.pip-pointer {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  animation: pip-point 1s ease-in-out infinite;
+}
+@keyframes pip-point {
+  50% {
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-pointer,
+  .pip-box.filled:not(.landing) {
+    animation: none;
+  }
+}
+
+/* Pip: a little more room for the words and boxes, a little less for the board. */
+.scene-body.with-art.pip-body {
+  grid-template-columns: 1fr 1.1fr;
+}
+.pip-body .pip-steps {
+  flex-wrap: nowrap;
+  font-size: 0.8rem;
+}
+.pip-body .pip-steps li {
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.pip-body .pip-steps li + li::before {
+  margin: 0 4px 0 -2px;
 }

@@ -35,6 +35,10 @@ export interface Level {
   /** Cards the child can use. */
   palette: Move[];
   lines: Line[];
+  /** Walkthrough: a pointer shows what to tap next on this level. */
+  coach?: boolean;
+  /** On a walkthrough build level, the card the pointer suggests first. */
+  coachCard?: Move;
 }
 
 export interface PipModule {
@@ -209,6 +213,7 @@ export function validatePip(data: unknown): ValidationResult {
     if (g.crates.some((c) => same(c, g.start) || same(c, g.target)))
       err(`${p}.grid`, "a crate sits on PIP or the spanner");
     if (!(lv.boxes >= 1 && lv.boxes <= 6)) err(`${p}.boxes`, "must be 1 to 6");
+    if (lv.coachCard && !lv.palette?.includes(lv.coachCard)) err(`${p}.coachCard`, 'is not in the palette');
     if (!lv.palette?.length || lv.palette.some((x) => !(x in CARD_WORDS)))
       err(`${p}.palette`, "unknown card");
 

@@ -4,7 +4,7 @@ import type { Cell, Grid, Move } from "../../engine/pip.ts";
 const S = 100; // one square
 const TEAL = "#2f7f7c";
 
-/** PIP: a small round hopping robot with one big eye and springy legs. */
+/** Pip: a small round hopping robot with one big eye and springy legs. */
 export function Pip({ mood = "idle" }: { mood?: "idle" | "bump" | "happy" }) {
   return (
     <g className={`pip pip-${mood}`}>
@@ -131,7 +131,7 @@ interface BoardProps {
   grid: Grid;
   pip: { x: number; y: number };
   mood: "idle" | "bump" | "happy";
-  /** Squares PIP has hopped through on this run, in order (footprints). */
+  /** Squares Pip has hopped through on this run, in order (footprints). */
   trail: Cell[];
   /** The child's guess in a predict level. */
   guess?: Cell | null;
@@ -164,7 +164,7 @@ export function PipBoard({
       <svg
         viewBox={`-10 -10 ${W + 20} ${H + 20}`}
         role="img"
-        aria-label={`PIP is at ${cellName([pip.x, pip.y])}. The spanner is at ${cellName(grid.target)}.`}
+        aria-label={`Pip is at ${cellName([pip.x, pip.y])}. The spanner is at ${cellName(grid.target)}.`}
       >
         <Cut d={rr(-8, -8, W + 16, H + 16, 18)} fill="#d9cdb4" lift={5} />
         {cells.map(([x, y]) => (

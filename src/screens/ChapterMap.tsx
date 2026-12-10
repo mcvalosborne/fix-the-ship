@@ -2,6 +2,7 @@ import { CrewBadge } from "../art/TitleShip.tsx";
 import { useEffect, useRef } from "react";
 import type { Chapter, ReadyChapter } from "../engine/chapter.ts";
 import type { Progress } from "../engine/progress.ts";
+import { MainMenuButton } from "../components/MainMenuButton.tsx";
 
 interface Props {
   chapters: Chapter[];
@@ -47,9 +48,7 @@ export function ChapterMap({ chapters, progress, onPlay, onBack }: Props) {
           );
         })}
       </ol>
-      <button type="button" onClick={onBack}>
-        Back to start
-      </button>
+      <MainMenuButton onClick={onBack} />
     </main>
   );
 }

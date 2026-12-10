@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 
 async function playToFix(page: Page, press: Press) {
   await page.goto("/");
-  await press(page, /^Start/);
+  await press(page, /^Start the robot crew/);
 
   // 1. Symptom
   await expect(
@@ -205,13 +205,13 @@ test.describe("full chapter", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /^Start the robot crew/ }).click();
     await page.getByRole("button", { name: /Go to the engine room/ }).click();
     await expect(
       page.getByRole("heading", { name: "The engine room" }),
     ).toBeVisible();
     await page.reload();
-    await page.getByRole("button", { name: /Carry on/ }).click();
+    await page.getByRole("button", { name: /Carry on with the robot crew/ }).click();
     await expect(
       page.getByRole("heading", { name: "The engine room" }),
     ).toBeVisible();
@@ -232,7 +232,7 @@ test.describe("read aloud", () => {
       if (r.url().endsWith(".mp3")) mp3.push(r.url());
     });
     await page.goto("/");
-    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /^Start the robot crew/ }).click();
     await expect.poll(() => mp3.length).toBeGreaterThan(1); // the captain is speaking
     await page.getByRole("button", { name: /Go to the engine room/ }).click();
 
@@ -258,7 +258,7 @@ test.describe("read aloud", () => {
   }) => {
     await readAloud(page, true);
     await page.goto("/");
-    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /^Start the robot crew/ }).click();
     await expect(
       page.getByRole("button", { name: /^(Listen|Listen to all)$/ }),
     ).toHaveCount(0);
@@ -281,7 +281,7 @@ test.describe("read aloud", () => {
     await expect(
       page.getByRole("button", { name: /Read aloud: Off/ }),
     ).toBeVisible();
-    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /^Start the robot crew/ }).click();
     await page.getByRole("button", { name: /Go to the engine room/ }).click();
     await page.getByRole("button", { name: /Fuel gauge/ }).click();
     await page.getByRole("button", { name: /rule card/ }).click();
@@ -297,7 +297,7 @@ test.describe("read aloud", () => {
     await readAloud(page, false);
     await page.clock.install();
     await page.goto("/");
-    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /^Start the robot crew/ }).click();
     await page.getByRole("button", { name: /Go to the engine room/ }).click();
     await page.getByRole("button", { name: /Fuel gauge/ }).click();
     await page.clock.fastForward(16000);
@@ -411,7 +411,7 @@ test("Listen plays the recorded line from the game's own files", async ({
     if (r.url().endsWith(".mp3")) audio.push(r.url());
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Start/ }).click();
+  await page.getByRole("button", { name: /^Start the robot crew/ }).click();
   const before = audio.length;
   const first = page
     .locator('[data-line="s1"]')
@@ -423,4 +423,19 @@ test("Listen plays the recorded line from the game's own files", async ({
   await expect.poll(() => audio.length).toBeGreaterThan(before);
   expect(new URL(audio.at(-1)!).origin).toBe("http://localhost:4173");
   await expect(first).toBeVisible({ timeout: 10000 });
+});
+
+test("Main menu on every game screen goes back to the title and keeps progress", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("fix-the-ship:read-aloud", "off"));
+  await page.goto("/");
+  await expect(page.getByText("Key Stage 1 · ages 5 to 7")).toBeVisible();
+  await expect(page.getByText("Key Stage 2 · ages 7 to 11")).toBeVisible();
+  await page.getByRole("button", { name: /^Start the robot crew/ }).click();
+  await page.getByRole("button", { name: /Go to the engine room/ }).click();
+  await page.getByRole("button", { name: /Main menu/ }).click();
+  await page.getByRole("button", { name: /Carry on with the robot crew/ }).click();
+  await expect(page.getByRole("heading", { name: "The engine room" })).toBeVisible();
+  await page.getByRole("button", { name: /Main menu/ }).click();
+  await page.getByRole("button", { name: /^Start Pip/ }).click();
+  await expect(page.getByRole("button", { name: /Main menu/ })).toBeVisible();
 });

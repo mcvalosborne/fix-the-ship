@@ -39,12 +39,12 @@ So buttons read "Go!", "Fix it", "Hop", "Stop". Cards read "up", "hop", "stop".
 
 ## The robot
 
-**PIP**: a small hopping repair robot, the ship's youngest crew member. Round, one big eye,
+**Pip**: a small hopping repair robot, the ship's youngest crew member. Round, one big eye,
 springy legs. Short name, easy to sound out (P-i-p).
 
 ## How it plays
 
-A 4×4 grid on the ship's deck. PIP starts in one square. A spanner (or a lost sock, a
+A 4×4 grid on the ship's deck. Pip starts in one square. A spanner (or a lost sock, a
 battery, a ship's cat) sits in another square.
 
 Arrow cards: ↑ up, ↓ down, ← left, → right. Later: "stop".
@@ -53,26 +53,26 @@ Arrow cards: ↑ up, ↓ down, ← left, → right. Later: "stop".
 
 | #   | What the child does                                                                                                           | Teaches                                     |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| 1   | One arrow: get PIP to the spanner next door. Press Go.                                                                        | A command makes the robot move.             |
+| 1   | One arrow: get Pip to the spanner next door. Press Go.                                                                        | A command makes the robot move.             |
 | 2   | Two or three arrows in a row.                                                                                                 | Order: the robot does them one by one.      |
-| 3   | **Predict**: here are PIP's arrows. Where will PIP land? Tap the square. Then Go.                                             | Predicting (KS1 logical reasoning).         |
-| 4   | **Fix the bug**: PIP's arrows are given, one is the wrong way. PIP bumps into a crate. Tap the bad arrow, pick the right one. | Debugging. The word "bug" is decodable!     |
-| 5   | **Hop, hop, hop… stop**: PIP keeps hopping right. Where should the stop card go?                                              | A first taste of Chapter 1's stopping rule. |
+| 3   | **Predict**: here are Pip's arrows. Where will Pip land? Tap the square. Then Go.                                             | Predicting (KS1 logical reasoning).         |
+| 4   | **Fix the bug**: Pip's arrows are given, one is the wrong way. Pip bumps into a crate. Tap the bad arrow, pick the right one. | Debugging. The word "bug" is decodable!     |
+| 5   | **Hop, hop, hop… stop**: Pip keeps hopping right. Where should the stop card go?                                              | A first taste of Chapter 1's stopping rule. |
 
-No timer, no score, no stars. Success is PIP picking up the spanner and doing a happy hop.
+No timer, no score, no stars. Success is Pip picking up the spanner and doing a happy hop.
 
 ### When it goes wrong
 
-PIP follows the arrows exactly and bumps gently into a crate with a "boing", or stops in the
-wrong square looking puzzled. The computer says "PIP did what the arrows said. Let's look."
+Pip follows the arrows exactly and bumps gently into a crate with a "boing", or stops in the
+wrong square looking puzzled. The computer says "Pip did what the arrows said. Let's look."
 Then the arrows replay one at a time with the current one lit up, so the child can see
 which one went the wrong way.
 
 ### Sample narration (8 words or fewer)
 
-- "This is PIP. PIP can hop!"
-- "Can you get PIP to the spanner?"
-- "PIP did what the arrows said."
+- "This is Pip. Pip can hop!"
+- "Can you get Pip to the spanner?"
+- "Pip did what the arrows said."
 - "Which arrow went the wrong way?"
 - "You fixed the bug!"
 - "Hop, hop, hop… stop!"

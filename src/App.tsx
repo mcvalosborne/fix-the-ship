@@ -12,6 +12,7 @@ import { SceneView } from "./scenes/index.tsx";
 import { stop as stopNarration } from "./audio/player.ts";
 import { ChapterMap } from "./screens/ChapterMap.tsx";
 import { Title } from "./screens/Title.tsx";
+import { MainMenuButton } from "./components/MainMenuButton.tsx";
 import pipData from "./pip/pip.json";
 import { PipGame } from "./pip/PipGame.tsx";
 import type { PipModule } from "./engine/pip.ts";
@@ -38,20 +39,37 @@ export function App() {
     setScreen({ name: "play", chapterId: chapter.id });
   };
 
+  const savedPip = progress.chapters[pip.id];
+  const pipFirst = pip.levels[0].id;
+  const toTitle = () => {
+    stopNarration();
+    setScreen({ name: "title" });
+  };
+
   if (screen.name === "title") {
     return (
       <Title
-        canCarryOn={hasCheckpoint}
-        onStart={() => play(ch1, true)}
-        onCarryOn={() => play(ch1, false)}
-        onPip={() => setScreen({ name: "pip" })}
+        pip={{
+          name: "Pip",
+          canCarryOn: !!savedPip && !savedPip.completed && savedPip.scene !== pipFirst,
+          onStart: () => {
+            setProgress((p) => atScene(p, pip.id, pipFirst));
+            setScreen({ name: "pip" });
+          },
+          onCarryOn: () => setScreen({ name: "pip" }),
+        }}
+        crew={{
+          name: "the robot crew",
+          canCarryOn: hasCheckpoint,
+          onStart: () => play(ch1, true),
+          onCarryOn: () => play(ch1, false),
+        }}
       />
     );
   }
 
   if (screen.name === "pip") {
     // Checkpoint: the level reached. Finished players start again at level 1.
-    const savedPip = progress.chapters[pip.id];
     const found = pip.levels.findIndex((l) => l.id === savedPip?.scene);
     const levelIndex =
       savedPip?.scene === PIP_DONE ? pip.levels.length : Math.max(0, found);
@@ -71,10 +89,7 @@ export function App() {
           setProgress((p) => completeChapter(p, pip.id, pip.levels[0].id));
           setScreen({ name: "title" });
         }}
-        onExit={() => {
-          stopNarration();
-          setScreen({ name: "title" });
-        }}
+        onExit={toTitle}
       />
     );
   }
@@ -85,7 +100,7 @@ export function App() {
         chapters={chapters}
         progress={progress}
         onPlay={(c) => play(c, progress.chapters[c.id]?.completed ?? true)}
-        onBack={() => setScreen({ name: "title" })}
+        onBack={toTitle}
       />
     );
   }
@@ -110,6 +125,7 @@ export function App() {
   return (
     <main className="app">
       <SceneView key={scene.id} chapter={chapter} scene={scene} onNext={next} />
+      <MainMenuButton onClick={toTitle} />
     </main>
   );
 }
