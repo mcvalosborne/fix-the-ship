@@ -20,7 +20,9 @@ The KS2 chapter supports these statements from the England Computing programme o
 - **Read aloud:** every line is narrated by recorded voices, one per character. Scenes move on by themselves once a line has been read, and ticks show what has been heard. Pre-readers can play.
 - **Gentle guidance:** a step strip, a "tap here" pointer on new ideas, and hints that appear after a few tries or when a child sits still.
 - **Touch, mouse or keyboard:** tap or drag. Everything also works with the keyboard alone.
-- **Teacher page:** printable A4 notes with lesson flow, talk prompts, the full rule table and a data statement.
+- **Teacher page:** printable A4 notes in two parts, plus a data statement.
+  - *Part 1 · Hop, Pip, hop! (KS1):* a 30-minute lesson plan, the answer to every level, talk prompts and an unplugged "program your teacher" warm-up.
+  - *Part 2 · The robot crew (KS2):* lesson flow, talk prompts and the full rule table.
 
 ## Safe for schools
 
