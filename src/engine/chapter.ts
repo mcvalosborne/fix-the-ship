@@ -25,6 +25,8 @@ export interface Hotspot {
   id: string;
   label: string;
   lines: Line[];
+  /** Said (and the hotspot glows) if the child is idle and has not looked here yet. */
+  hint?: Line;
 }
 
 export interface Answer {
@@ -54,6 +56,16 @@ interface SceneBase {
   lines: Line[];
   next: string;
   continueLabel?: string;
+  /** Said once if the child does nothing for a while. */
+  idleHint?: Line;
+}
+
+export interface FixHint {
+  /** Shown after this many tests that did not work. */
+  afterFailedTests: number;
+  line: Line;
+  /** A tray block to make glow. */
+  highlight?: string;
 }
 
 export interface SymptomScene extends SceneBase {
@@ -83,6 +95,7 @@ export interface FixScene extends SceneBase {
   outcomes: Record<string, Outcome>;
   /** Shown by the Test button, e.g. that each test starts from an empty tank. */
   testNote?: string;
+  hints?: FixHint[];
 }
 
 export interface DebriefScene extends SceneBase {
@@ -211,6 +224,7 @@ export function validateChapter(data: unknown): ValidationResult {
     if (scene.id === CHAPTER_MAP) err(p, `"${CHAPTER_MAP}" is reserved`);
     sceneIds.add(scene.id);
     checkLines(`${p}.lines`, scene.lines);
+    if (scene.idleHint !== undefined) checkLine(`${p}.idleHint`, scene.idleHint, true);
     if (scene.continueLabel !== undefined)
       checkLabel(`${p}.continueLabel`, scene.continueLabel);
 
@@ -233,6 +247,7 @@ export function validateChapter(data: unknown): ValidationResult {
           scene.hotspots.forEach((h, j) => {
             checkLabel(`${p}.hotspots[${j}].label`, h.label);
             checkLines(`${p}.hotspots[${j}].lines`, h.lines);
+            if (h.hint !== undefined) checkLine(`${p}.hotspots[${j}].hint`, h.hint, true);
           });
         break;
       case "diagnose": {
@@ -254,6 +269,12 @@ export function validateChapter(data: unknown): ValidationResult {
         break;
       }
       case "fix":
+        (scene.hints ?? []).forEach((h, j) => {
+          checkLine(`${p}.hints[${j}].line`, h.line, true);
+          if (!(h.afterFailedTests >= 1)) err(`${p}.hints[${j}]`, "afterFailedTests must be 1 or more");
+          if (h.highlight !== undefined && !scene.tray.includes(h.highlight))
+            err(`${p}.hints[${j}]`, `highlight "${h.highlight}" is not in the tray`);
+        });
         if (scene.testNote !== undefined) checkLabel(`${p}.testNote`, scene.testNote);
         validateFix(scene, p, sim, actionIds, conditionIds, err, checkLines);
         break;
@@ -364,12 +385,17 @@ export function speakableLines(chapter: ReadyChapter): Line[] {
   const out: Line[] = [];
   for (const s of chapter.scenes) {
     out.push(...s.lines);
-    if (s.beat === 'inspect') s.hotspots.forEach((h) => out.push(...h.lines));
+    if (s.idleHint) out.push(s.idleHint);
+    if (s.beat === 'inspect')
+      s.hotspots.forEach((h) => out.push(...h.lines, ...(h.hint ? [h.hint] : [])));
     if (s.beat === 'diagnose') {
       out.push(s.question);
       s.answers.forEach((a) => out.push(answerLine(s, a), ...a.lines));
     }
-    if (s.beat === 'fix') Object.values(s.outcomes).forEach((o) => out.push(...o.lines));
+    if (s.beat === 'fix') {
+      Object.values(s.outcomes).forEach((o) => out.push(...o.lines));
+      (s.hints ?? []).forEach((h) => out.push(h.line));
+    }
     if (s.beat === 'debrief') out.push(...s.card);
   }
   return out;

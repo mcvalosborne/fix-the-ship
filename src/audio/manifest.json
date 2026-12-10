@@ -71,7 +71,37 @@
   },
   "ch1-engine/f2": {
     "file": "ch1-engine/f2.mp3",
-    "hash": "92076707",
+    "hash": "0bc84f88",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/hd1": {
+    "file": "ch1-engine/hd1.mp3",
+    "hash": "42ca2665",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/hf0": {
+    "file": "ch1-engine/hf0.mp3",
+    "hash": "a49b4f6a",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/hf1": {
+    "file": "ch1-engine/hf1.mp3",
+    "hash": "c12d91d2",
+    "voice": "ZEcx3Wdpj4EvM8PltzHY"
+  },
+  "ch1-engine/hf2": {
+    "file": "ch1-engine/hf2.mp3",
+    "hash": "b6d01f48",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/hi1": {
+    "file": "ch1-engine/hi1.mp3",
+    "hash": "43bea0e0",
+    "voice": "pFZP5JQG7iQjIQuC4Bku"
+  },
+  "ch1-engine/hi2": {
+    "file": "ch1-engine/hi2.mp3",
+    "hash": "02e4ee88",
     "voice": "pFZP5JQG7iQjIQuC4Bku"
   },
   "ch1-engine/i1": {

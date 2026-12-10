@@ -23,6 +23,14 @@ const tap: Press = async (page, name) => {
 
 const pressFor = (project: string) => (project === "touch" ? tap : tabTo);
 
+/** Read aloud is on by default; most tests turn it off so nothing moves by itself. */
+async function readAloud(page: Page, on: boolean) {
+  await page.addInitScript(
+    (v) => localStorage.setItem("fix-the-ship:read-aloud", v),
+    on ? "on" : "off",
+  );
+}
+
 test.beforeEach(async ({ page }) => {
   // Safeguarding check: the game must never contact another origin.
   page.on("request", (req) => {
@@ -80,40 +88,28 @@ async function playToFix(page: Page, press: Press) {
   ).toBeVisible();
 }
 
-async function build(
-  page: Page,
-  press: Press,
-  action: RegExp,
-  condition: RegExp,
-) {
-  await press(page, action);
-  await press(page, /DO gap/);
-  await press(page, condition);
-  await press(page, /CHECK gap/);
-}
-
 const outcome = (page: Page) => page.locator("[data-outcome]");
+const gap = (page: Page, kind: "DO" | "CHECK") =>
+  page.getByRole("button", { name: new RegExp(`^${kind} gap`) });
 
 test.describe("full chapter", () => {
   test.use({ reducedMotion: "reduce" });
+  test.beforeEach(({ page }) => readAloud(page, false));
 
   test("Chapter 1 start to finish, trying every kind of answer", async ({
     page,
   }, info) => {
     const press = pressFor(info.project.name);
     await playToFix(page, press);
-
-    // A block in the wrong kind of gap is gently refused.
     await expect(page.getByRole("button", { name: "Test" })).toBeDisabled();
-    await press(page, /CHECK tank is full/);
-    await press(page, /DO gap/);
-    await expect(
-      page.getByText("It goes in the CHECK gap.", { exact: false }),
-    ).toBeVisible();
-    await press(page, /CHECK tank is full/); // put it down again
 
-    // Stops too soon.
-    await build(page, press, /DO add fuel/, /CHECK tank is empty/);
+    // One tap per block: each block goes straight into its own gap.
+    await press(page, /^DO add fuel/);
+    await expect(gap(page, "DO")).toHaveAccessibleName(/add fuel/);
+    await press(page, /^CHECK tank is empty/);
+    await expect(gap(page, "CHECK")).toHaveAccessibleName(/tank is empty/);
+
+    // Stops too soon. No Continue.
     await press(page, "Test");
     await expect(outcome(page)).toHaveAttribute(
       "data-outcome",
@@ -123,13 +119,10 @@ test.describe("full chapter", () => {
       page.getByText("It stopped before adding any fuel.", { exact: false }),
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /Continue/ })).toHaveCount(0);
-    await press(page, "Change the rule");
 
-    // Never stops: the 30-step cap is the "it never stops" ending.
-    await press(page, /DO open hatch/);
-    await press(page, /DO gap/);
-    await press(page, /CHECK tank is full/);
-    await press(page, /CHECK gap/);
+    // Never stops: swap blocks straight away, no extra step.
+    await press(page, /^DO open hatch/);
+    await press(page, /^CHECK tank is full/);
     await press(page, "Test");
     await expect(outcome(page)).toHaveAttribute("data-outcome", "never-stops");
     await expect(
@@ -137,13 +130,14 @@ test.describe("full chapter", () => {
         exact: false,
       }),
     ).toBeVisible();
-    await press(page, "Change the rule");
+    // Second test that did not work: ENGINE-1 gives a clue.
+    await expect(
+      page.getByText("I should stop when my job is done. When is that?"),
+    ).toBeVisible();
 
     // Works, but the captain has to watch: accepted, with an option to improve.
-    await press(page, /DO add fuel/);
-    await press(page, /DO gap/);
+    await press(page, /^DO add fuel/);
     await press(page, /the captain says stop/);
-    await press(page, /CHECK gap/);
     await press(page, "Test");
     await expect(outcome(page)).toHaveAttribute(
       "data-outcome",
@@ -156,8 +150,7 @@ test.describe("full chapter", () => {
     await press(page, "Make it better");
 
     // The real fix.
-    await press(page, /CHECK tank is full/);
-    await press(page, /CHECK gap/);
+    await press(page, /^CHECK tank is full/);
     await press(page, "Test");
     await expect(outcome(page)).toHaveAttribute("data-outcome", "success");
     await expect(
@@ -171,7 +164,6 @@ test.describe("full chapter", () => {
     await expect(page.locator("main")).not.toContainText(
       /\bwrong\b|incorrect|fail/i,
     );
-
     await press(page, /Continue/);
 
     // Debrief, then the chapter map.
@@ -181,9 +173,32 @@ test.describe("full chapter", () => {
     await press(page, /Continue/);
     await expect(page.getByRole("heading", { name: "The crew" })).toBeVisible();
     await expect(page.getByText("✓ Fixed")).toBeVisible();
-    await page.screenshot({
-      path: `test-results/m4-${info.project.name}-map.png`,
-    });
+  });
+
+  test("a filled gap can be emptied, and three misses make the right block glow", async ({
+    page,
+  }, info) => {
+    const press = pressFor(info.project.name);
+    await playToFix(page, press);
+    await press(page, /^DO open hatch/);
+    await press(page, /^DO gap: open hatch/);
+    await expect(gap(page, "DO")).toHaveAccessibleName(/empty/);
+
+    await press(page, /^DO open hatch/);
+    await press(page, /^CHECK tank is empty/);
+    for (let i = 0; i < 3; i++) {
+      await press(page, "Test");
+      await expect(outcome(page)).toBeVisible();
+      if (i < 2)
+        await press(
+          page,
+          i === 0 ? /^CHECK tank is full/ : /^CHECK tank is empty/,
+        );
+    }
+    await expect(
+      page.getByText("Try the CHECK block about a full tank."),
+    ).toBeVisible();
+    await expect(page.locator('[data-block="tank-full"]')).toHaveClass(/glow/);
   });
 
   test("checkpoint: a lesson can stop and carry on at the same beat", async ({
@@ -200,6 +215,79 @@ test.describe("full chapter", () => {
     await expect(
       page.getByRole("heading", { name: "The engine room" }),
     ).toBeVisible();
+  });
+});
+
+// ---- read aloud: the game moves on by itself when there is nothing to choose ----
+
+test.describe("read aloud", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("reads each scene, and moves on by itself after the last clue and the right answer", async ({
+    page,
+  }) => {
+    await readAloud(page, true);
+    const mp3: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().endsWith(".mp3")) mp3.push(r.url());
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Start/ }).click();
+    await expect.poll(() => mp3.length).toBeGreaterThan(1); // the captain is speaking
+    await page.getByRole("button", { name: /Go to the engine room/ }).click();
+
+    await page.getByRole("button", { name: /Fuel gauge/ }).click();
+    await page.getByRole("button", { name: /rule card/ }).click();
+    // No tap on "I've looked": it moves on once the clue has been read out.
+    await expect(
+      page.getByRole("heading", { name: "Why won't ENGINE-1 stop?" }),
+    ).toBeVisible({
+      timeout: 15000,
+    });
+
+    await page
+      .getByRole("button", { name: /It never checks if the tank is full/ })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Fix ENGINE-1" }),
+    ).toBeVisible({ timeout: 15000 });
+  });
+
+  test("the switch turns it off, and then nothing moves by itself", async ({
+    page,
+  }) => {
+    await readAloud(page, true);
+    await page.goto("/");
+    await page.getByRole("button", { name: /Read aloud: On/ }).click();
+    await expect(
+      page.getByRole("button", { name: /Read aloud: Off/ }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /Go to the engine room/ }).click();
+    await page.getByRole("button", { name: /Fuel gauge/ }).click();
+    await page.getByRole("button", { name: /rule card/ }).click();
+    await page.waitForTimeout(3000);
+    await expect(
+      page.getByRole("heading", { name: "The engine room" }),
+    ).toBeVisible();
+  });
+
+  test("a child who sits still gets pointed at the next thing to try", async ({
+    page,
+  }) => {
+    await readAloud(page, false);
+    await page.clock.install();
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Start/ }).click();
+    await page.getByRole("button", { name: /Go to the engine room/ }).click();
+    await page.getByRole("button", { name: /Fuel gauge/ }).click();
+    await page.clock.fastForward(16000);
+    await expect(
+      page.getByText("Try tapping ENGINE-1's rule card."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /rule card/ })).toHaveClass(
+      /glow/,
+    );
   });
 });
 
@@ -226,7 +314,11 @@ async function fingerDrag(page: Page, from: Locator, to: Locator) {
   const cdp = await page.context().newCDPSession(page);
   const a = await center(from);
   const b = await center(to);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number) =>
+  const touch = (
+    type: "touchStart" | "touchMove" | "touchEnd",
+    x: number,
+    y: number,
+  ) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
       touchPoints: type === "touchEnd" ? [] : [{ x, y }],
@@ -248,7 +340,8 @@ async function fingerDrag(page: Page, from: Locator, to: Locator) {
 test("drag blocks into the gaps, then watch the test play out", async ({
   page,
 }, info) => {
-  await playToFix(page, info.project.name === "touch" ? tap : tabTo);
+  await readAloud(page, false);
+  await playToFix(page, pressFor(info.project.name));
   const drag = info.project.name === "touch" ? fingerDrag : mouseDrag;
 
   await drag(
@@ -256,17 +349,13 @@ test("drag blocks into the gaps, then watch the test play out", async ({
     page.locator('[data-block="add-fuel"]'),
     page.locator('[data-slot="action"]'),
   );
-  await expect(
-    page.getByRole("button", { name: /DO gap: add fuel/ }),
-  ).toBeVisible();
+  await expect(gap(page, "DO")).toHaveAccessibleName(/add fuel/);
   await drag(
     page,
     page.locator('[data-block="tank-full"]'),
     page.locator('[data-slot="condition"]'),
   );
-  await expect(
-    page.getByRole("button", { name: /CHECK gap: tank is full/ }),
-  ).toBeVisible();
+  await expect(gap(page, "CHECK")).toHaveAccessibleName(/tank is full/);
 
   // Dropping a block in the wrong kind of gap leaves the gap as it was.
   await drag(
@@ -274,11 +363,12 @@ test("drag blocks into the gaps, then watch the test play out", async ({
     page.locator('[data-block="open-hatch"]'),
     page.locator('[data-slot="condition"]'),
   );
+  await expect(gap(page, "CHECK")).toHaveAccessibleName(/tank is full/);
   await expect(
-    page.getByRole("button", { name: /CHECK gap: tank is full/ }),
+    page.getByText("It goes in the DO gap.", { exact: false }),
   ).toBeVisible();
 
-  await (info.project.name === "touch" ? tap : tabTo)(page, "Test");
+  await pressFor(info.project.name)(page, "Test");
 
   // Animated: the gauge passes through levels before reaching FULL.
   await expect(page.getByText(/Testing… step \d+/)).toBeVisible();
@@ -291,24 +381,27 @@ test("drag blocks into the gaps, then watch the test play out", async ({
   await expect(
     page.getByRole("img", { name: "Fuel gauge: FULL" }),
   ).toBeVisible();
-  await page.screenshot({
-    path: `test-results/m4-${info.project.name}-success.png`,
-    fullPage: true,
-  });
 });
 
-test("Listen plays the recorded line from the game's own files", async ({ page }) => {
+test("Listen plays the recorded line from the game's own files", async ({
+  page,
+}) => {
+  await readAloud(page, false);
   const audio: string[] = [];
   page.on("request", (r) => {
     if (r.url().endsWith(".mp3")) audio.push(r.url());
   });
   await page.goto("/");
   await page.getByRole("button", { name: /^Start/ }).click();
-  const first = page.locator('[data-line="s1"]').getByRole("button", { name: "Listen" });
+  const before = audio.length;
+  const first = page
+    .locator('[data-line="s1"]')
+    .getByRole("button", { name: "Listen" });
   await first.click();
-  await expect(page.locator('[data-line="s1"]').getByRole("button", { name: "Stop" })).toBeVisible();
-  await expect.poll(() => audio.length).toBeGreaterThan(0);
-  expect(new URL(audio[0]).origin).toBe("http://localhost:4173");
-  // The clip finishes and the button goes back to Listen.
+  await expect(
+    page.locator('[data-line="s1"]').getByRole("button", { name: "Stop" }),
+  ).toBeVisible();
+  await expect.poll(() => audio.length).toBeGreaterThan(before);
+  expect(new URL(audio.at(-1)!).origin).toBe("http://localhost:4173");
   await expect(first).toBeVisible({ timeout: 10000 });
 });

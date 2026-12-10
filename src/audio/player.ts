@@ -2,6 +2,9 @@
 // scripts/generate-audio.ts); nothing is fetched from anywhere else. If a line has
 // no up-to-date recording, the browser's own en-GB voice reads it. If neither
 // exists, Listen buttons hide.
+//
+// One shared <audio> element: iPads only let a page play sound after a tap, and
+// that permission belongs to the element. primeAudio() unlocks it on the first tap.
 
 import manifest from "./manifest.json";
 import { lineHash } from "./hash.ts";
@@ -28,6 +31,21 @@ export function recordingFor(line: Speakable): string | null {
   return files[`./${entry.file}`] ?? null;
 }
 
+// ---- change notifications (for React) ----
+
+const listeners = new Set<() => void>();
+let version = 0;
+function notify() {
+  version += 1;
+  listeners.forEach((l) => l());
+}
+/** Changes whenever playback or the available voices change. */
+export const snapshot = () => version;
+export function subscribe(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 // ---- browser voice fallback (Web Speech API, en-GB, rate 0.9) ----
 
 let gbVoice: SpeechSynthesisVoice | null = null;
@@ -46,42 +64,56 @@ export function canSpeak(line: Speakable): boolean {
 
 // ---- one player for the whole game ----
 
-let playingKey: string | null = null;
-let audio: HTMLAudioElement | null = null;
-let cancelQueue: (() => void) | null = null;
-const listeners = new Set<() => void>();
-let version = 0;
-function notify() {
-  version += 1;
-  listeners.forEach((l) => l());
-}
-/** Changes whenever playback or the available voices change. */
-export const snapshot = () => version;
+let el: HTMLAudioElement | null = null;
+const element = () => (el ??= new Audio());
 
-export function subscribe(fn: () => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
+let playingKey: string | null = null;
+let cancelQueue: (() => void) | null = null;
+let finishCurrent: (() => void) | null = null;
+
 export const nowPlaying = () => playingKey;
+
+/** Call inside a tap handler (e.g. Start) so later narration may play on iPads. */
+export function primeAudio() {
+  const a = element();
+  const first = Object.values(files)[0];
+  if (!first || !a.paused) return;
+  a.muted = true;
+  a.src = first;
+  const primeSrc = a.src;
+  a.play()
+    .then(() => {
+      // Narration may already have taken over the element; leave it alone then.
+      if (a.src === primeSrc && playingKey === null) a.pause();
+    })
+    .catch(() => {})
+    .finally(() => {
+      if (a.src === primeSrc) a.muted = false;
+    });
+}
 
 export function stop() {
   cancelQueue?.();
   cancelQueue = null;
-  audio?.pause();
-  audio = null;
+  if (el) el.pause();
   globalThis.speechSynthesis?.cancel();
+  finishCurrent?.();
+  finishCurrent = null;
   playingKey = null;
   notify();
 }
 
 function playOne(line: Speakable): Promise<void> {
   return new Promise((resolve) => {
+    finishCurrent = resolve;
     const url = recordingFor(line);
     if (url) {
-      audio = new Audio(url);
-      audio.onended = () => resolve();
-      audio.onerror = () => resolve();
-      audio.play().catch(() => resolve());
+      const a = element();
+      a.muted = false;
+      a.onended = () => resolve();
+      a.onerror = () => resolve();
+      a.src = url;
+      a.play().catch(() => resolve());
       return;
     }
     if (gbVoice && globalThis.speechSynthesis) {
@@ -98,8 +130,11 @@ function playOne(line: Speakable): Promise<void> {
   });
 }
 
-/** Play lines in order. `key` identifies the button that started it. */
-export async function play(key: string, lines: Speakable[]) {
+/**
+ * Play lines in order. `key` identifies who started it. Resolves true if every
+ * line finished, false if something else stopped or replaced it.
+ */
+export async function play(key: string, lines: Speakable[]): Promise<boolean> {
   stop();
   let cancelled = false;
   cancelQueue = () => {
@@ -108,14 +143,15 @@ export async function play(key: string, lines: Speakable[]) {
   playingKey = key;
   notify();
   for (const line of lines) {
-    if (cancelled) return;
+    if (cancelled) return false;
     await playOne(line);
   }
-  if (!cancelled) {
-    playingKey = null;
-    cancelQueue = null;
-    notify();
-  }
+  if (cancelled) return false;
+  playingKey = null;
+  cancelQueue = null;
+  finishCurrent = null;
+  notify();
+  return true;
 }
 
 // Start looking for a voice once everything above exists.

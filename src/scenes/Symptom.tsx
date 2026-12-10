@@ -3,6 +3,7 @@ import { stages } from "../art/index.ts";
 import { Narration } from "../components/Narration.tsx";
 import type { SymptomScene } from "../engine/chapter.ts";
 import { runRule } from "../engine/simulator.ts";
+import { useReadAloud, useSayOnArrival } from "../hooks/useReadAloud.ts";
 import { useRun } from "../hooks/useRun.ts";
 import { ContinueButton, SceneFrame } from "./SceneFrame.tsx";
 import type { SceneProps } from "./types.ts";
@@ -17,6 +18,8 @@ export function Symptom({ chapter, scene, onNext }: SceneProps<SymptomScene>) {
   );
   const { frame } = useRun(frames, 200);
   const says = sim.actions.find((a) => a.id === scene.demoRule?.action)?.says;
+  const { say } = useReadAloud(chapter.id);
+  useSayOnArrival(say, scene.lines, scene.id);
 
   return (
     <SceneFrame

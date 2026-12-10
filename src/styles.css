@@ -678,3 +678,40 @@ div.rule-card {
     transition: none !important;
   }
 }
+
+/* ---- hints: a steady highlight plus a slow, gentle nudge (never flashing) ---- */
+.glow {
+  outline: 5px solid var(--fuel) !important;
+  outline-offset: 4px;
+  animation: nudge 1.6s ease-in-out infinite;
+}
+.hotspot.glow {
+  border-color: var(--fuel);
+  background: rgba(224, 165, 38, 0.12);
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* ---- read aloud switch ---- */
+.read-aloud-toggle {
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-width: 2px;
+  box-shadow: none;
+  background: transparent;
+}
+.read-aloud-toggle.on {
+  background: var(--card);
+}
+.title-screen .read-aloud-toggle {
+  margin-top: 16px;
+}

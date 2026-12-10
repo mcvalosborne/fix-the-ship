@@ -134,7 +134,12 @@
               "speaker": "computer",
               "text": "But ENGINE-1 is still adding fuel."
             }
-          ]
+          ],
+          "hint": {
+            "id": "hi1",
+            "speaker": "computer",
+            "text": "Try tapping the fuel gauge."
+          }
         },
         {
           "id": "rule-card",
@@ -150,7 +155,12 @@
               "speaker": "computer",
               "text": "There is nothing on the card about stopping."
             }
-          ]
+          ],
+          "hint": {
+            "id": "hi2",
+            "speaker": "computer",
+            "text": "Try tapping ENGINE-1's rule card."
+          }
         }
       ],
       "requireAllHotspots": true,
@@ -221,7 +231,12 @@
           "show": "fuel-colour"
         }
       ],
-      "next": "fix"
+      "next": "fix",
+      "idleHint": {
+        "id": "hd1",
+        "speaker": "computer",
+        "text": "Think about the rule card. Did it say when to stop?"
+      }
     },
     {
       "id": "fix",
@@ -235,7 +250,7 @@
         {
           "id": "f2",
           "speaker": "computer",
-          "text": "Put a block in each gap. Then press Test."
+          "text": "Tap a block to put it in the rule. Then press Test."
         }
       ],
       "rule": [
@@ -404,7 +419,31 @@
         }
       },
       "next": "debrief",
-      "testNote": "Each test starts with an empty tank."
+      "testNote": "Each test starts with an empty tank.",
+      "idleHint": {
+        "id": "hf0",
+        "speaker": "computer",
+        "text": "Tap a block to put it in the rule."
+      },
+      "hints": [
+        {
+          "afterFailedTests": 2,
+          "line": {
+            "id": "hf1",
+            "speaker": "engine-1",
+            "text": "I should stop when my job is done. When is that?"
+          }
+        },
+        {
+          "afterFailedTests": 3,
+          "line": {
+            "id": "hf2",
+            "speaker": "computer",
+            "text": "Try the CHECK block about a full tank."
+          },
+          "highlight": "tank-full"
+        }
+      ]
     },
     {
       "id": "debrief",

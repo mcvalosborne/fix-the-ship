@@ -23,67 +23,58 @@ export function BlockFace({ block }: { block: BlockInfo }) {
 
 interface BlockProps {
   block: BlockInfo;
-  selected: boolean;
   inUse: boolean;
+  glow: boolean;
   disabled: boolean;
-  onSelect: (id: string) => void;
+  onPick: (id: string) => void;
 }
 
 /**
- * One block: drag it with a finger or mouse, or tap/click/Enter to select it and
- * then tap a gap. The pointer sensor needs 8px of movement before a drag starts,
- * so a plain tap is always a select.
+ * One block: tap, click or press Enter and it goes straight into its gap (each
+ * block fits only one gap). Or drag it there. The pointer sensor needs 8px of
+ * movement before a drag starts, so a plain tap is always a pick.
  */
-function Block({ block, selected, inUse, disabled, onSelect }: BlockProps) {
-  const { setNodeRef, listeners, isDragging } = useDraggable({
-    id: block.id,
-    disabled,
-  });
+function Block({ block, inUse, glow, disabled, onPick }: BlockProps) {
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id: block.id, disabled });
   const style: CSSProperties = { opacity: isDragging ? 0.4 : undefined };
+  const gap = block.kind === 'action' ? 'DO' : 'CHECK';
 
   return (
     <button
       ref={setNodeRef}
       type="button"
-      className={`block block-${block.kind} ${selected ? "selected" : ""} ${inUse ? "in-use" : ""}`}
+      className={`block block-${block.kind} ${inUse ? 'in-use' : ''} ${glow ? 'glow' : ''}`}
       style={style}
-      aria-pressed={selected}
       disabled={disabled}
       data-block={block.id}
-      onClick={() => onSelect(block.id)}
+      aria-label={`${gap} ${block.label}${inUse ? ', in the rule' : `. Put in the ${gap} gap`}`}
+      onClick={() => onPick(block.id)}
       {...listeners}
     >
       <BlockFace block={block} />
-      {selected && <span className="block-state">Picked</span>}
     </button>
   );
 }
 
 interface TrayProps {
   blocks: BlockInfo[];
-  selected: string | null;
   inUse: string[];
+  glow: string[];
   disabled: boolean;
-  onSelect: (id: string) => void;
+  onPick: (id: string) => void;
 }
 
-export function BlockTray({
-  blocks,
-  selected,
-  inUse,
-  disabled,
-  onSelect,
-}: TrayProps) {
+export function BlockTray({ blocks, inUse, glow, disabled, onPick }: TrayProps) {
   return (
     <div className="tray" role="group" aria-label="Blocks">
       {blocks.map((b) => (
         <Block
           key={b.id}
           block={b}
-          selected={selected === b.id}
           inUse={inUse.includes(b.id)}
+          glow={glow.includes(b.id)}
           disabled={disabled}
-          onSelect={onSelect}
+          onPick={onPick}
         />
       ))}
     </div>

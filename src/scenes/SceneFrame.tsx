@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ReadAloudToggle } from "../components/ReadAloudToggle.tsx";
 
 const BEATS = [
   { beat: "symptom", label: "Alarm" },
@@ -37,6 +38,7 @@ export function SceneFrame({ beat, heading, art, children }: Props) {
         <h2 ref={h} tabIndex={-1}>
           {heading}
         </h2>
+        <ReadAloudToggle />
       </header>
       <div className={`scene-body ${art ? "with-art" : ""}`}>
         {art && <div className="scene-art">{art}</div>}

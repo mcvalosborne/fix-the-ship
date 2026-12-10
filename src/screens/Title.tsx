@@ -1,4 +1,6 @@
 import { TitleShip } from "../art/TitleShip.tsx";
+import { primeAudio } from "../audio/player.ts";
+import { ReadAloudToggle } from "../components/ReadAloudToggle.tsx";
 interface Props {
   canCarryOn: boolean;
   onStart: () => void;
@@ -16,19 +18,29 @@ export function Title({ canCarryOn, onStart, onCarryOn }: Props) {
       <div className="title-buttons">
         {canCarryOn ? (
           <>
-            <button type="button" className="primary" onClick={onCarryOn}>
+            <button type="button" className="primary" onClick={() => {
+                primeAudio();
+                onCarryOn();
+              }}>
               Carry on <span aria-hidden="true">→</span>
             </button>
-            <button type="button" onClick={onStart}>
+            <button type="button" onClick={() => {
+              primeAudio();
+              onStart();
+            }}>
               Start again
             </button>
           </>
         ) : (
-          <button type="button" className="primary" onClick={onStart}>
+          <button type="button" className="primary" onClick={() => {
+              primeAudio();
+              onStart();
+            }}>
             Start <span aria-hidden="true">→</span>
           </button>
         )}
       </div>
+      <ReadAloudToggle />
     </main>
   );
 }

@@ -15,6 +15,8 @@ export interface StageProps {
   watcher?: string;
   /** The robot is fixed and pleased (debrief). */
   happy?: boolean;
+  /** Hotspots to make glow (a hint is pointing at them). */
+  glow?: string[];
 }
 
 /** One stage per chapter. A new chapter adds its art here; no engine changes. */

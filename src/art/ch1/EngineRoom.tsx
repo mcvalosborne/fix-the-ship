@@ -17,6 +17,7 @@ export function EngineRoom({
   show,
   watcher,
   happy,
+  glow,
 }: StageProps) {
   const fuel = Number(state.fuel ?? 0);
   const spill = Math.max(0, fuel - CAPACITY);
@@ -204,7 +205,7 @@ export function EngineRoom({
       {hotspots?.gauge && (
         <button
           type="button"
-          className={`hotspot hotspot-gauge ${looked?.gauge ? "looked" : ""}`}
+          className={`hotspot hotspot-gauge ${looked?.gauge ? "looked" : ""} ${glow?.includes("gauge") ? "glow" : ""}`}
           onClick={hotspots.gauge}
           aria-label={`Fuel gauge: ${gaugeWord(fuel, CAPACITY)}. ${looked?.gauge ? "Looked" : "Tap to look"}`}
         >

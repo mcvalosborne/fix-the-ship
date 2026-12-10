@@ -18,18 +18,26 @@ import {
 } from "../components/BlockTray.tsx";
 import { Narration } from "../components/Narration.tsx";
 import { Slot, slotId } from "../components/Slot.tsx";
-import { outcomeKey, type FixScene } from "../engine/chapter.ts";
+import { outcomeKey, type FixScene, type Line } from "../engine/chapter.ts";
 import { runRule, type RunResult } from "../engine/simulator.ts";
+import {
+  useIdle,
+  useReadAloud,
+  useSayOnArrival,
+} from "../hooks/useReadAloud.ts";
 import { useRun } from "../hooks/useRun.ts";
 import { ContinueButton, SceneFrame } from "./SceneFrame.tsx";
 import type { SceneProps } from "./types.ts";
 
 type Phase = "edit" | "running" | "result";
 const STEP_MS = 200;
+const IDLE_SECONDS = 20;
 
 export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
   const Stage = stages[chapter.id];
   const sim = chapter.simulation;
+  const { say } = useReadAloud(chapter.id);
+  useSayOnArrival(say, scene.lines, scene.id);
 
   const blocks: BlockInfo[] = useMemo(
     () =>
@@ -47,54 +55,73 @@ export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
     action: null,
     condition: null,
   });
-  const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("edit");
   const [result, setResult] = useState<RunResult | null>(null);
   const [runCount, setRunCount] = useState(0);
+  const [failed, setFailed] = useState(0);
+  const [idleHinted, setIdleHinted] = useState(false);
 
   const frames = result?.frames ?? [sim.initialState];
   const { frame, index, done } = useRun(frames, STEP_MS, runCount);
 
+  const outcome =
+    phase === "result" && slots.action && slots.condition
+      ? scene.outcomes[outcomeKey(slots.action, slots.condition)]
+      : null;
+
+  // Hints earned by tests that did not work (e.g. after 2, then after 3).
+  const hints = (scene.hints ?? []).filter((h) => failed >= h.afterFailedTests);
+  const newHints = (scene.hints ?? []).filter(
+    (h) => failed === h.afterFailedTests,
+  );
+  const glow = hints.map((h) => h.highlight).filter((x): x is string => !!x);
+
+  // When a test finishes: count it if it did not work, then read out what happened.
   useEffect(() => {
-    if (phase === "running" && done) setPhase("result");
+    if (phase !== "running" || !done || !slots.action || !slots.condition)
+      return;
+    const o = scene.outcomes[outcomeKey(slots.action, slots.condition)];
+    const nowFailed = o.canContinue ? failed : failed + 1;
+    setFailed(nowFailed);
+    setPhase("result");
+    const extra = (scene.hints ?? []).filter(
+      (h) => h.afterFailedTests === nowFailed && !o.canContinue,
+    );
+    void say([...o.lines, ...extra.map((h) => h.line)], `result:${runCount}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, done]);
 
-  const editing = phase === "edit";
+  const running = phase === "running";
 
-  const place = (blockId: string, kind: BlockKind) => {
+  // After a result, any change to the rule goes straight back to editing.
+  const place = (blockId: string, kind?: BlockKind) => {
     const block = byId(blockId);
-    if (!block) return;
-    if (block.kind !== kind) {
+    if (!block || running) return;
+    if (kind && block.kind !== kind) {
+      const gap = block.kind === "action" ? "DO" : "CHECK";
       setNotice(
-        `"${block.label}" is a ${block.kind === "action" ? "DO" : "CHECK"} block. It goes in the ${block.kind === "action" ? "DO" : "CHECK"} gap.`,
+        `"${block.label}" is a ${gap} block. It goes in the ${gap} gap.`,
       );
       return;
     }
-    setSlots((s) => ({ ...s, [kind]: blockId }));
-    setSelected(null);
+    setSlots((s) => ({ ...s, [block.kind]: blockId }));
     setNotice(null);
+    setPhase("edit");
   };
 
-  const onSelect = (id: string) => {
-    setNotice(null);
-    setSelected((s) => (s === id ? null : id));
-  };
-
-  const onSlot = (kind: BlockKind) => {
-    if (selected) place(selected, kind);
-    else if (slots[kind]) setSlots((s) => ({ ...s, [kind]: null }));
-    else setNotice("Pick a block first. Then tap the gap.");
+  const emptySlot = (kind: BlockKind) => {
+    if (running) return;
+    setSlots((s) => ({ ...s, [kind]: null }));
+    setPhase("edit");
   };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
-
   const onDragStart = (e: DragStartEvent) => {
     setDragging(String(e.active.id));
-    setSelected(null);
     setNotice(null);
   };
   const onDragEnd = (e: DragEndEvent) => {
@@ -119,30 +146,43 @@ export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
   };
 
   const test = () => {
-    if (!slots.action || !slots.condition) return;
+    if (!slots.action || !slots.condition || running) return;
     setResult(
       runRule(sim, { action: slots.action, condition: slots.condition }),
     );
     setRunCount((n) => n + 1);
     setPhase("running");
-    setSelected(null);
     setNotice(null);
   };
 
-  const outcome =
-    phase === "result" && slots.action && slots.condition
-      ? scene.outcomes[outcomeKey(slots.action, slots.condition)]
-      : null;
+  // Stuck before trying anything? A gentle nudge, once.
+  const idle = useIdle(
+    IDLE_SECONDS,
+    runCount === 0 && !idleHinted && !!scene.idleHint,
+  );
+  useEffect(() => {
+    if (!idle || !scene.idleHint) return;
+    setIdleHinted(true);
+    void say([scene.idleHint], "idle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idle]);
 
   const runningAction = sim.actions.find((a) => a.id === slots.action);
   const robotSays =
-    phase === "running" && index > 0
+    running && index > 0
       ? (runningAction?.says ?? runningAction?.label)
       : undefined;
   const watcher =
     phase !== "edit"
       ? sim.conditions.find((c) => c.id === slots.condition)?.watcher
       : undefined;
+
+  const outcomeLines: Line[] = outcome
+    ? [
+        ...outcome.lines,
+        ...(outcome.canContinue ? [] : newHints.map((h) => h.line)),
+      ]
+    : [];
 
   return (
     <DndContext
@@ -158,13 +198,24 @@ export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
         art={
           <>
             <Stage state={frame} robotSays={robotSays} watcher={watcher} />
-            {editing && !result && (
-              <Narration lines={scene.lines} speakers={chapter.speakers} chapterId={chapter.id} />
+            {runCount === 0 && (
+              <Narration
+                lines={[
+                  ...scene.lines,
+                  ...(idleHinted && scene.idleHint ? [scene.idleHint] : []),
+                ]}
+                speakers={chapter.speakers}
+                chapterId={chapter.id}
+              />
             )}
           </>
         }
       >
-        <div className="rule-builder" aria-label={`${chapter.crew}'s new rule`} role="group">
+        <div
+          className="rule-builder"
+          aria-label={`${chapter.crew}'s new rule`}
+          role="group"
+        >
           {scene.rule.map((part, i) =>
             "text" in part ? (
               <span key={i} className="keyword">
@@ -175,61 +226,71 @@ export function FixAndTest({ chapter, scene, onNext }: SceneProps<FixScene>) {
                 key={i}
                 kind={part.slot}
                 block={byId(slots[part.slot])}
-                armed={!!selected}
-                disabled={!editing}
-                onActivate={onSlot}
+                disabled={running || !slots[part.slot]}
+                onActivate={emptySlot}
               />
             ),
           )}
         </div>
 
-        {editing && (
-          <>
-            <BlockTray
-              blocks={blocks}
-              selected={selected}
-              inUse={[slots.action, slots.condition].filter((x): x is string => !!x)}
-              disabled={!editing}
-              onSelect={onSelect}
-            />
-            <p className="notice" role="status">
-              {notice ?? (selected ? `Now tap a gap for "${byId(selected)?.label}".` : "")}
-            </p>
-            <div className="test-row">
-              {scene.testNote && <span className="test-note">{scene.testNote}</span>}
-              <button
-                type="button"
-                className="primary"
-                onClick={test}
-                disabled={!slots.action || !slots.condition}
-              >
-                Test
-              </button>
-            </div>
-          </>
+        <BlockTray
+          blocks={blocks}
+          inUse={[slots.action, slots.condition].filter(
+            (x): x is string => !!x,
+          )}
+          glow={glow}
+          disabled={running}
+          onPick={(id) => place(id)}
+        />
+
+        <p className="notice" role="status">
+          {notice ?? ""}
+        </p>
+
+        {phase === "edit" && (
+          <div className="test-row">
+            {scene.testNote && (
+              <span className="test-note">{scene.testNote}</span>
+            )}
+            <button
+              type="button"
+              className="primary"
+              onClick={test}
+              disabled={!slots.action || !slots.condition}
+            >
+              Test
+            </button>
+          </div>
         )}
 
-        {phase === "running" && (
+        {running && (
           <p className="run-status" role="status">
             Testing… step {index}
           </p>
         )}
 
         {outcome && (
-          <div className={`outcome outcome-${outcome.kind}`} data-outcome={outcome.kind}>
-            <Narration lines={outcome.lines} speakers={chapter.speakers} chapterId={chapter.id} />
+          <div
+            className={`outcome outcome-${outcome.kind}`}
+            data-outcome={outcome.kind}
+          >
+            <Narration
+              lines={outcomeLines}
+              speakers={chapter.speakers}
+              chapterId={chapter.id}
+            />
             <div className="outcome-buttons">
-              {outcome.canContinue && outcome.offerImprove && (
+              {!outcome.canContinue && (
+                <p className="hint">Change a block, then test again.</p>
+              )}
+              {outcome.offerImprove && (
                 <button type="button" onClick={() => setPhase("edit")}>
                   Make it better
                 </button>
               )}
-              {!outcome.canContinue && (
-                <button type="button" className="primary" onClick={() => setPhase("edit")}>
-                  Change the rule
-                </button>
+              {outcome.canContinue && (
+                <ContinueButton label="Continue" onClick={onNext} />
               )}
-              {outcome.canContinue && <ContinueButton label="Continue" onClick={onNext} />}
             </div>
           </div>
         )}
