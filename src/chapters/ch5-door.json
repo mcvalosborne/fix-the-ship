@@ -1,0 +1,8 @@
+{
+  "id": "ch5-door",
+  "number": 5,
+  "status": "stub",
+  "crew": "DOOR-5",
+  "fault": "Works for everyone except a crew member in a wheelchair",
+  "concept": "Test the unusual cases"
+}

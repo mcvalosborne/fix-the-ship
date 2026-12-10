@@ -1,0 +1,8 @@
+{
+  "id": "ch3-cook",
+  "number": 3,
+  "status": "stub",
+  "crew": "COOK-3",
+  "fault": "Forgets the order because it was given at the start of a long list",
+  "concept": "Where you put an instruction matters"
+}

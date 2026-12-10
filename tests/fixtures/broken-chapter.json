@@ -1,0 +1,389 @@
+{
+  "id": "ch1-engine",
+  "number": 1,
+  "status": "ready",
+  "title": "The engine that would not stop",
+  "crew": "ENGINE-1",
+  "concept": "A loop needs a stopping rule.",
+  "speakers": {
+    "captain": "Captain",
+    "engine-1": "ENGINE-1",
+    "computer": "Ship computer"
+  },
+  "start": "symptom",
+  "simulation": {
+    "initialState": {
+      "fuel": 0,
+      "hatchOpen": false
+    },
+    "actions": [
+      {
+        "id": "add-fuel",
+        "label": "add fuel",
+        "effects": [
+          {
+            "op": "add",
+            "var": "fuel",
+            "by": 1
+          }
+        ]
+      },
+      {
+        "id": "open-hatch",
+        "label": "open hatch",
+        "effects": [
+          {
+            "op": "toggle",
+            "var": "hatchOpen"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "tank-full",
+        "label": "tank is full",
+        "var": "fuel",
+        "op": ">=",
+        "value": 10
+      },
+      {
+        "id": "tank-empty",
+        "label": "tank is empty",
+        "var": "fuel",
+        "op": "<=",
+        "value": 0
+      },
+      {
+        "id": "captain-stop",
+        "label": "the captain says stop",
+        "var": "fuel",
+        "op": ">=",
+        "value": 10,
+        "watcher": "captain"
+      }
+    ],
+    "goal": {
+      "var": "fuel",
+      "op": "==",
+      "value": 10
+    }
+  },
+  "scenes": [
+    {
+      "id": "symptom",
+      "beat": "symptom",
+      "demoRule": {
+        "action": "add-fuel",
+        "condition": null
+      },
+      "lines": [
+        {
+          "id": "s1",
+          "speaker": "captain",
+          "text": "Help! Alarms are going off all over the ship and there is fuel everywhere you look today."
+        },
+        {
+          "id": "s2",
+          "speaker": "captain",
+          "text": "Fuel is spilling into the engine room."
+        },
+        {
+          "id": "s3",
+          "speaker": "engine-1",
+          "text": "Adding fuel! Adding fuel! Adding fuel!"
+        },
+        {
+          "id": "s4",
+          "speaker": "captain",
+          "text": "ENGINE-1 will not stop. Can you go and look?"
+        }
+      ],
+      "continueLabel": "Go to the engine room",
+      "next": "inspect"
+    },
+    {
+      "id": "inspect",
+      "beat": "inspect",
+      "lines": [
+        {
+          "id": "i1",
+          "speaker": "computer",
+          "text": "This is ENGINE-1. It fills the ship's fuel tank."
+        },
+        {
+          "id": "i2",
+          "speaker": "computer",
+          "text": "Tap the fuel gauge and the rule card to look closer."
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "gauge",
+          "label": "Fuel gauge",
+          "lines": [
+            {
+              "id": "i3",
+              "speaker": "computer",
+              "text": "The gauge says FULL."
+            },
+            {
+              "id": "i4",
+              "speaker": "computer",
+              "text": "But ENGINE-1 is still adding fuel."
+            }
+          ]
+        },
+        {
+          "id": "rule-card",
+          "label": "ENGINE-1's rule card",
+          "lines": [
+            {
+              "id": "i5",
+              "speaker": "computer",
+              "text": "The card says: REPEAT add fuel."
+            },
+            {
+              "id": "i6",
+              "speaker": "computer",
+              "text": "There is nothing on the card about stopping."
+            }
+          ]
+        }
+      ],
+      "requireAllHotspots": true,
+      "continueLabel": "I've looked",
+      "next": "fix"
+    },
+    {
+      "id": "diagnose",
+      "beat": "diagnose",
+      "lines": [],
+      "question": {
+        "id": "d0",
+        "speaker": "computer",
+        "text": "Why won't ENGINE-1 stop?"
+      },
+      "answers": [
+        {
+          "id": "never-checks",
+          "label": "It never checks if the tank is full",
+          "correct": true,
+          "lines": [
+            {
+              "id": "d1",
+              "speaker": "engine-1",
+              "text": "Yes! My rule never tells me to check the tank."
+            },
+            {
+              "id": "d2",
+              "speaker": "engine-1",
+              "text": "So I just keep going."
+            }
+          ]
+        },
+        {
+          "id": "battery",
+          "label": "Its battery is broken",
+          "correct": false,
+          "lines": [
+            {
+              "id": "d3",
+              "speaker": "computer",
+              "text": "Look at the battery light. It is green and says OK."
+            },
+            {
+              "id": "d4",
+              "speaker": "computer",
+              "text": "The battery is fine. Try another idea."
+            }
+          ]
+        },
+        {
+          "id": "colour",
+          "label": "The fuel is the wrong colour",
+          "correct": false,
+          "lines": [
+            {
+              "id": "d5",
+              "speaker": "computer",
+              "text": "The fuel is the same colour as always."
+            },
+            {
+              "id": "d6",
+              "speaker": "computer",
+              "text": "ENGINE-1 does not even look at the colour. Try another idea."
+            }
+          ]
+        }
+      ],
+      "next": "fix"
+    },
+    {
+      "id": "fix",
+      "beat": "fix",
+      "lines": [
+        {
+          "id": "f1",
+          "speaker": "computer",
+          "text": "Let's give ENGINE-1 a better rule."
+        },
+        {
+          "id": "f2",
+          "speaker": "computer",
+          "text": "Put a block in each gap. Then press Test."
+        }
+      ],
+      "rule": [
+        {
+          "text": "REPEAT"
+        },
+        {
+          "slot": "action"
+        },
+        {
+          "text": "UNTIL"
+        },
+        {
+          "slot": "condition"
+        }
+      ],
+      "tray": [
+        "add-fuel",
+        "open-hatch",
+        "tank-full",
+        "tank-empty",
+        "captain-stop"
+      ],
+      "outcomes": {
+        "add-fuel|tank-full": {
+          "kind": "success",
+          "canContinue": true,
+          "lines": [
+            {
+              "id": "o1",
+              "speaker": "engine-1",
+              "text": "Adding fuel. The tank is full. Stopping!"
+            },
+            {
+              "id": "o2",
+              "speaker": "computer",
+              "text": "It worked. ENGINE-1 stopped by itself."
+            }
+          ]
+        },
+        "add-fuel|tank-empty": {
+          "kind": "success",
+          "canContinue": true,
+          "lines": [
+            {
+              "id": "o3",
+              "speaker": "computer",
+              "text": "ENGINE-1 checks the tank first. It is empty, so it stops."
+            },
+            {
+              "id": "o4",
+              "speaker": "computer",
+              "text": "It stopped before adding any fuel. The tank is still empty."
+            },
+            {
+              "id": "o5",
+              "speaker": "computer",
+              "text": "Can you find a better stopping rule?"
+            }
+          ]
+        },
+        "add-fuel|captain-stop": {
+          "kind": "needs-watcher",
+          "canContinue": true,
+          "offerImprove": true,
+          "lines": [
+            {
+              "id": "o6",
+              "speaker": "captain",
+              "text": "Stop! Phew, the tank is full."
+            },
+            {
+              "id": "o7",
+              "speaker": "computer",
+              "text": "It works, but the captain had to keep watching."
+            },
+            {
+              "id": "o8",
+              "speaker": "computer",
+              "text": "Can ENGINE-1 stop by itself?"
+            }
+          ]
+        },
+        "open-hatch|tank-full": {
+          "kind": "never-stops",
+          "canContinue": false,
+          "lines": [
+            {
+              "id": "o9",
+              "speaker": "computer",
+              "text": "That is wrong."
+            },
+            {
+              "id": "o10",
+              "speaker": "computer",
+              "text": "The tank never fills, so ENGINE-1 never stops."
+            },
+            {
+              "id": "o11",
+              "speaker": "computer",
+              "text": "Which block puts fuel in the tank?"
+            }
+          ]
+        },
+        "open-hatch|captain-stop": {
+          "kind": "never-stops",
+          "canContinue": false,
+          "lines": [
+            {
+              "id": "o15",
+              "speaker": "computer",
+              "text": "The hatch flaps open and shut. No fuel goes in."
+            },
+            {
+              "id": "o16",
+              "speaker": "captain",
+              "text": "I am waiting and waiting. The tank never fills!"
+            },
+            {
+              "id": "o17",
+              "speaker": "computer",
+              "text": "Which block puts fuel in the tank?"
+            }
+          ]
+        }
+      },
+      "next": "debrief"
+    },
+    {
+      "id": "debrief",
+      "beat": "debrief",
+      "lines": [
+        {
+          "id": "b1",
+          "speaker": "engine-1",
+          "text": "Thank you! I know when to stop now."
+        }
+      ],
+      "card": [
+        {
+          "id": "b2",
+          "speaker": "computer",
+          "text": "You gave ENGINE-1 a stopping rule. Every loop needs one."
+        },
+        {
+          "id": "b3",
+          "speaker": "computer",
+          "text": "Coders call a stopping rule a loop condition."
+        }
+      ],
+      "continueLabel": "Continue",
+      "next": "nowhere"
+    }
+  ]
+}

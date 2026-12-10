@@ -5,7 +5,7 @@ import {
   runRule,
   type OutcomeKind,
   type SimulationDef,
-} from "../src/engine/simulator";
+} from "../src/engine/simulator.ts";
 
 const sim = ch1.simulation as SimulationDef;
 

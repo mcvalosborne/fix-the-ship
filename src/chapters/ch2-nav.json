@@ -1,0 +1,8 @@
+{
+  "id": "ch2-nav",
+  "number": 2,
+  "status": "stub",
+  "crew": "NAV-2",
+  "fault": "Reports a planet its scanner never saw",
+  "concept": "Check where information came from"
+}
