@@ -1,0 +1,19 @@
+import type { ComponentType } from "react";
+import type { ShipState } from "../engine/simulator.ts";
+import { EngineRoom } from "./ch1/EngineRoom.tsx";
+
+export interface StageProps {
+  state: ShipState;
+  alarm?: boolean;
+  robotSays?: string;
+  /** Parts of the stage the child can tap, by hotspot id. */
+  hotspots?: Record<string, () => void>;
+  looked?: Record<string, boolean>;
+  /** Evidence pictures to show, by id (e.g. a diagnose answer's `show`). */
+  show?: string[];
+}
+
+/** One stage per chapter. A new chapter adds its art here; no engine changes. */
+export const stages: Record<string, ComponentType<StageProps>> = {
+  "ch1-engine": EngineRoom,
+};

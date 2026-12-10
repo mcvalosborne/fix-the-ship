@@ -33,6 +33,8 @@ export interface Answer {
   correct: boolean;
   /** For a correct answer: the reply. For the others: evidence that rules it out. */
   lines: Line[];
+  /** Evidence picture for the stage to show with this answer. */
+  show?: string;
 }
 
 export type RulePart = { text: string } | { slot: "action" | "condition" };

@@ -12,17 +12,31 @@
   },
   "start": "symptom",
   "simulation": {
-    "initialState": { "fuel": 0, "hatchOpen": false },
+    "initialState": {
+      "fuel": 0,
+      "hatchOpen": false
+    },
     "actions": [
       {
         "id": "add-fuel",
         "label": "add fuel",
-        "effects": [{ "op": "add", "var": "fuel", "by": 1 }]
+        "effects": [
+          {
+            "op": "add",
+            "var": "fuel",
+            "by": 1
+          }
+        ]
       },
       {
         "id": "open-hatch",
         "label": "open hatch",
-        "effects": [{ "op": "toggle", "var": "hatchOpen" }]
+        "effects": [
+          {
+            "op": "toggle",
+            "var": "hatchOpen"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -49,13 +63,20 @@
         "watcher": "captain"
       }
     ],
-    "goal": { "var": "fuel", "op": "==", "value": 10 }
+    "goal": {
+      "var": "fuel",
+      "op": "==",
+      "value": 10
+    }
   },
   "scenes": [
     {
       "id": "symptom",
       "beat": "symptom",
-      "demoRule": { "action": "add-fuel", "condition": null },
+      "demoRule": {
+        "action": "add-fuel",
+        "condition": null
+      },
       "lines": [
         {
           "id": "s1",
@@ -176,7 +197,8 @@
               "speaker": "computer",
               "text": "The battery is fine. Try another idea."
             }
-          ]
+          ],
+          "show": "battery-light"
         },
         {
           "id": "colour",
@@ -193,7 +215,8 @@
               "speaker": "computer",
               "text": "ENGINE-1 does not even look at the colour. Try another idea."
             }
-          ]
+          ],
+          "show": "fuel-colour"
         }
       ],
       "next": "fix"
@@ -214,10 +237,18 @@
         }
       ],
       "rule": [
-        { "text": "REPEAT" },
-        { "slot": "action" },
-        { "text": "UNTIL" },
-        { "slot": "condition" }
+        {
+          "text": "REPEAT"
+        },
+        {
+          "slot": "action"
+        },
+        {
+          "text": "UNTIL"
+        },
+        {
+          "slot": "condition"
+        }
       ],
       "tray": [
         "add-fuel",
